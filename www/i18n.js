@@ -3,6 +3,12 @@
 "use strict";
 const I18N = {
 fr: {
+  "reader.wbw": "Mot à mot (toucher un mot)",
+  "wbw.hint": "Touchez un mot arabe pour voir son sens.",
+  "wbw.en": "sens en anglais",
+  "sheet.image": "Image",
+  "img.making": "Création de l'image…",
+  "img.saved": "Image enregistrée",
   "names.title": "Les 99 noms d'Allah",
   "names.sub": "Al-Asmāʾ al-Ḥusnā",
   "names.card": "Les plus beaux noms d'Allah : sens, écoute, mémorisation et versets du Coran.",
@@ -211,6 +217,12 @@ fr: {
   "lesson.silent.t": "Lettres non prononcées", "lesson.silent.b": "<b>Hamzat al-waṣl</b> (ٱ) ne se prononce pas quand on enchaîne avec le mot précédent. Le <b>lām</b> de l'article est assimilé devant les quatorze lettres « solaires ». Certaines lettres écrites dans le Mushaf ne se prononcent pas."
 },
 en: {
+  "reader.wbw": "Word by word (tap a word)",
+  "wbw.hint": "Tap an Arabic word to see its meaning.",
+  "wbw.en": "English meaning",
+  "sheet.image": "Image",
+  "img.making": "Creating the image…",
+  "img.saved": "Image saved",
   "names.title": "The 99 Names of Allah",
   "names.sub": "Al-Asmāʾ al-Ḥusnā",
   "names.card": "The most beautiful names of Allah: meaning, audio, memorisation and Quran verses.",
@@ -419,6 +431,12 @@ en: {
   "lesson.silent.t": "Letters not pronounced", "lesson.silent.b": "<b>Hamzat al-wasl</b> (ٱ) is not pronounced when joining from the previous word. The <b>lam</b> of the article merges into the fourteen “sun” letters. Some letters written in the Mushaf are not pronounced."
 },
 ar: {
+  "reader.wbw": "كلمة بكلمة (اضغط على كلمة)",
+  "wbw.hint": "اضغط على كلمة لترى معناها.",
+  "wbw.en": "المعنى بالإنجليزية",
+  "sheet.image": "صورة",
+  "img.making": "جارٍ إنشاء الصورة…",
+  "img.saved": "تم حفظ الصورة",
   "names.title": "أسماء الله الحسنى",
   "names.sub": "تسعة وتسعون اسمًا",
   "names.card": "أسماء الله الحسنى: المعنى والاستماع والحفظ والآيات.",

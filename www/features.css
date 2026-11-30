@@ -108,3 +108,12 @@ mark.root-hit{background:var(--gold-soft);color:var(--accent);border-radius:6px;
 .name-card #nReveal[hidden]{display:none}
 .name-day{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;border-color:color-mix(in srgb,var(--gold) 45%,var(--line))}
 .name-day .n-ar{font-size:2rem}
+
+/* Mot à mot */
+#reader.wbw .ar .w,#reader.wbw .mushaf .w{cursor:pointer;border-radius:6px;transition:background .15s}
+#reader.wbw .w.wsel{background:var(--gold-soft)}
+.wbw-pop{position:fixed;z-index:60;display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 14px;border-radius:16px;background:var(--surface);border:1px solid color-mix(in srgb,var(--gold) 50%,var(--line));box-shadow:0 10px 30px rgba(0,0,0,.25);text-align:center}
+.wbw-pop[hidden]{display:none}
+.wbw-pop .wp-ar{font-family:var(--f-naskh);font-size:1.8rem;color:var(--accent);line-height:1.6}
+.wbw-pop b{font-size:1rem}
+.wbw-pop small{color:var(--muted);font-size:.72rem}

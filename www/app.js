@@ -31,7 +31,7 @@ const navLang = (navigator.language || "fr").slice(0, 2);
 const defLang = ["ar", "en", "fr"].includes(navLang) ? navLang : "fr";
 let Q, JUZ, MAN, TJ = null, OFF = [], OKS = new Array(114).fill(false);
 const S = {
-  settings: Object.assign({ lang: defLang, trLang: defLang === "ar" ? "none" : defLang, reciter: "Alafasy/mp3/", repeat: 1, goal: 10, theme: "auto", aiUrl: "", size: 2, mode: "verse", taj: false, city: "tunis", method: "MuslimWorldLeague", madhab: "shafi", notif: false, lat: null, lng: null }, store.get("settings", {})),
+  settings: Object.assign({ lang: defLang, trLang: defLang === "ar" ? "none" : defLang, reciter: "Alafasy/mp3/", repeat: 1, goal: 10, theme: "auto", wbw: false, aiUrl: "", size: 2, mode: "verse", taj: false, city: "tunis", method: "MuslimWorldLeague", madhab: "shafi", notif: false, lat: null, lng: null }, store.get("settings", {})),
   /* adresse du serveur IA de production (www/config.js), si l'utilisateur n'en a pas saisi une autre */
   get aiUrl() { return (this.settings.aiUrl || window.NOOR_CONFIG?.aiUrl || "").trim() },
   bookmarks: store.get("bm", []), memo: store.get("memo", {}), last: store.get("last", { s: 1, a: 1 }), days: store.get("days", {}), tasbih: store.get("tasbih", { day: "", total: 0 }),
@@ -134,7 +134,7 @@ applyTheme(); setLang(S.settings.lang, false); mountThemeToggles();
   initHomeStatic(); renderQuranList();   // redessine ce qui dépend du texte vérifié (verset du jour, listes)
   if (S.settings.taj) await loadTajweed();
   window.Learn?.init(); window.Recite?.init(); window.Discover?.init(); updateAiState();
-  window.Pages?.init(); window.Khatm?.init(); window.Revise?.init(); window.Vocab?.init(); window.Names?.init(); window.Khatm?.homeCard(); window.Names?.homeCard();
+  window.Pages?.init(); window.Khatm?.init(); window.Revise?.init(); window.Vocab?.init(); window.Names?.init(); window.Extras?.init(); window.Khatm?.homeCard(); window.Names?.homeCard();
   route(location.hash.slice(1) || "home", false);
   if (!store.get("onboarded", false)) {
     $("#onboard").hidden = false;
@@ -435,6 +435,7 @@ function initSheet() {
       case "memo": if (S.memo[k]) delete S.memo[k]; else S.memo[k] = Date.now(); store.set("memo", S.memo); updateSheetIcons(); refreshVerseMarks(s); break;
       case "copy": copyText(verseText(s, a)); break;
       case "share": shareVerse(s, a); break;
+      case "img": window.Extras?.shareImage(s, a); break;
       case "explain": explainVerse(s, a, $("#shAi")); break;
     }
   };
