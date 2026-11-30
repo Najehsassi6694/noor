@@ -18,7 +18,7 @@ Tout ce qui pouvait être préparé l'est déjà. Il reste les étapes qui deman
 
 ## Étape 0 — Trois décisions avant tout
 
-1. **L'identifiant de l'application** est actuellement `app.noor.quran`. Il est **définitif** dès le premier envoi sur un store et doit être unique au monde. Si vous voulez le vôtre (par exemple `com.votrenom.noor`), changez-le **maintenant** dans `capacitor.config.json`, `.github/workflows/android-release.yml` (`packageName`) et `.github/workflows/ios-release.yml` (`PRODUCT_BUNDLE_IDENTIFIER`).
+1. **L'identifiant de l'application** est actuellement `com.sassilabs.noor`. Il est **définitif** dès le premier envoi sur un store et doit être unique au monde. Si vous voulez le vôtre (par exemple `com.votrenom.noor`), changez-le **maintenant** dans `capacitor.config.json`, `.github/workflows/android-release.yml` (`packageName`) et `.github/workflows/ios-release.yml` (`PRODUCT_BUNDLE_IDENTIFIER`).
 2. **Une adresse e-mail de contact** : remplacez `[adresse e-mail de contact à compléter]` dans `site/privacy.html` et `site/support.html`. Les deux stores l'exigent.
 3. **Relecture** : faites relire les leçons de tajweed, les textes de « Découvrir le Coran » et le champ `reviewer` de `www/data/manifest.json` (le nom du savant qui valide l'édition).
 
@@ -47,7 +47,7 @@ Tout ce qui pouvait être préparé l'est déjà. Il reste les étapes qui deman
 ## Étape 3 — App Store (iPhone)
 
 1. **Apple Developer Program** sur developer.apple.com : 99 $ par an, avec vérification d'identité. Aucun Mac n'est nécessaire, GitHub compile sur un Mac dans le cloud.
-2. **App Store Connect › Apps › Nouvelle app** : plateforme iOS, nom « NOOR – Coran & Récitation », langue principale français, identifiant de lot `app.noor.quran` (ou le vôtre), un SKU au choix (`noor001`).
+2. **App Store Connect › Apps › Nouvelle app** : plateforme iOS, nom « NOOR – Coran & Récitation », langue principale français, identifiant de lot `com.sassilabs.noor` (ou le vôtre), un SKU au choix (`noor001`).
 3. **Clé API** : App Store Connect › Utilisateurs et accès › Intégrations › Clés API › Générer, avec le rôle **Admin**. Téléchargez le fichier `.p8` (une seule fois possible).
 4. Créez les secrets GitHub `APPLE_TEAM_ID` (Membership › Team ID), `ASC_KEY_ID`, `ASC_ISSUER_ID` et `ASC_KEY_P8_BASE64`. Pour ce dernier, encodez le `.p8` en base64 dans PowerShell :
    `[Convert]::ToBase64String([IO.File]::ReadAllBytes("AuthKey_XXXX.p8"))`

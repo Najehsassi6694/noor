@@ -104,7 +104,7 @@ Modèle par défaut : Claude Opus 5.5 (changeable avec la variable `NOOR_MODEL`)
 
 - **Google Play** : compte développeur (25 $ une fois). Dans Android Studio : *Build › Generate Signed Bundle* (.aab).
 - **App Store** : Apple Developer Program (99 $/an), archive depuis Xcode.
-- Identifiant de l'app : `app.noor.quran` (modifiable dans `capacitor.config.json`).
+- Identifiant de l'app : `com.sassilabs.noor` (modifiable dans `capacitor.config.json`).
 
 ## Structure
 

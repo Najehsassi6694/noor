@@ -35,7 +35,7 @@ jobs:
         run: |
           xcodebuild -workspace ios/App/App.xcworkspace -scheme App -configuration Release \
             -destination 'generic/platform=iOS' -archivePath build/NOOR.xcarchive archive \
-            DEVELOPMENT_TEAM=${{ secrets.APPLE_TEAM_ID }} CODE_SIGN_STYLE=Automatic PRODUCT_BUNDLE_IDENTIFIER=app.noor.quran \
+            DEVELOPMENT_TEAM=${{ secrets.APPLE_TEAM_ID }} CODE_SIGN_STYLE=Automatic PRODUCT_BUNDLE_IDENTIFIER=com.sassilabs.noor \
             -allowProvisioningUpdates -authenticationKeyPath ~/asc/AuthKey.p8 \
             -authenticationKeyID ${{ secrets.ASC_KEY_ID }} -authenticationKeyIssuerID ${{ secrets.ASC_ISSUER_ID }}
       - name: Exporter et envoyer sur App Store Connect
