@@ -5,3 +5,10 @@ server/node_modules/
 .env
 fastlane/report.xml
 build/
+
+# pub vidéo
+promo/node_modules/
+promo/stills/
+promo/shots*/
+promo/audio/
+promo/*.png

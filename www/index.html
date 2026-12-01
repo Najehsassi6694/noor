@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="recite.css">
 <link rel="stylesheet" href="discover.css">
 <link rel="stylesheet" href="features.css">
+<link rel="stylesheet" href="listen.css">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 </head>
@@ -60,6 +61,7 @@
         <span class="cont-sub" id="contSub"></span>
         <span class="cont-row"><span class="cont-ar" id="contAr" lang="ar"></span><span class="play-dot" id="contPlay" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span></span>
       </button>
+      <button class="card discover-card listen-card" data-go="listen"><span class="girih"></span><span class="dc-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="5" height="7" rx="2"/><rect x="16" y="14" width="5" height="7" rx="2"/></svg></span><span><b data-i18n="ls.home_t"></b><span id="lsHomeD"></span></span><span class="dc-go flip" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></span></button>
       <button class="card discover-card" data-go="discover"><span class="girih"></span><span class="dc-ic" aria-hidden="true">✦</span><span><b data-i18n="disc.card_t"></b><span data-i18n="disc.card_d"></span></span><span class="dc-go flip" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></span></button>
       <button class="card khatm-card" id="khatmCard" hidden></button>
       <button class="card name-day" id="nameCard" hidden></button>
@@ -104,6 +106,31 @@
       <div class="seg" role="tablist"><button data-t="surahs" aria-selected="true" data-i18n="quran.tab_surahs"></button><button data-t="juz" aria-selected="false" data-i18n="quran.tab_juz"></button><button data-t="pages" aria-selected="false" data-i18n="quran.tab_pages"></button><button data-t="bookmarks" aria-selected="false" data-i18n="quran.tab_fav"></button></div>
     </header>
     <div class="pad" id="quranList"></div>
+  </section>
+
+  <!-- ÉCOUTER : Coran complet, plusieurs récitateurs -->
+  <section class="view" id="v-listen" hidden>
+    <header class="vhead">
+      <h1><span data-i18n="ls.title"></span></h1>
+      <p class="sub" id="lsSub"></p>
+      <div class="search-box"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="lsSearch" data-i18n-ph="ls.search_ph" autocomplete="off"></div>
+      <div class="seg" role="tablist" id="lsTabs"><button data-lt="all" aria-selected="true" data-i18n="ls.tab_all"></button><button data-lt="fav" aria-selected="false" data-i18n="ls.tab_fav"></button><button data-lt="dl" aria-selected="false" data-i18n="ls.tab_dl"></button></div>
+    </header>
+    <div class="pad" id="lsList"></div>
+  </section>
+
+  <section class="view" id="v-lrec" hidden>
+    <header class="rhead">
+      <button class="round back" data-back="listen" data-i18n-aria="common.back"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>
+      <div class="rtitle"><b id="lrTitle">—</b><small id="lrSub"></small></div>
+      <button class="round lstar" id="lrFav" data-i18n-aria="ls.fav"><svg viewBox="0 0 24 24"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg></button>
+    </header>
+    <div class="pad">
+      <div class="seg small lmoshaf" id="lrMoshaf" hidden></div>
+      <div class="lr-actions"><button class="btn-primary" id="lrPlayAll"><svg viewBox="0 0 24 24"><path d="M7 5v14l12-7z"/></svg><span data-i18n="ls.play_all"></span></button><button class="btn-ghost" id="lrShuffle"><svg viewBox="0 0 24 24"><path d="M3 7h3c5 0 7 10 12 10h3M3 17h3c2 0 3.5-1.5 4.7-3.5M13.3 9.5C14.5 7.6 16 7 18 7h3M18 4l3 3-3 3M18 14l3 3-3 3"/></svg><span data-i18n="ls.shuffle"></span></button></div>
+      <div class="search-box"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="lrSearch" data-i18n-ph="ls.surah_ph" autocomplete="off"></div>
+      <div id="lrList"></div>
+    </div>
   </section>
 
   <!-- LECTEUR -->
@@ -346,9 +373,39 @@
   <button class="pbtn ghost" id="pClose" data-i18n-aria="player.close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
 </div>
 
+<div class="player lbar" id="lbar" hidden>
+  <span class="lb-prog" id="lbProg"></span>
+  <button class="pbtn" id="lbPlay" data-i18n-aria="player.play"><svg viewBox="0 0 24 24" id="lbIcon"><path d="M7 5v14l12-7z"/></svg></button>
+  <button class="pinfo" id="lbInfo" data-i18n-aria="ls.open"><b id="lbTitle">—</b><small id="lbSub"></small></button>
+  <button class="pbtn ghost flip" id="lbNext" data-i18n-aria="ls.next"><svg viewBox="0 0 24 24"><path d="M18 5v14M5 5l10 7-10 7z"/></svg></button>
+  <button class="pbtn ghost" id="lbClose" data-i18n-aria="ls.close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+</div>
+
+<div class="lfull" id="lfull" hidden role="dialog" aria-modal="true" aria-labelledby="lfAr">
+  <span class="girih"></span>
+  <div class="lf-top"><button class="round" id="lfDown" data-i18n-aria="ls.close"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button><span class="eyebrow">NOOR</span><span class="lf-sp"></span></div>
+  <div class="lf-art"><svg class="emb emb-xl glow"><use href="#emblem"/></svg><div class="lf-ar" id="lfAr" lang="ar" dir="rtl"></div><div class="lf-name" id="lfName"></div></div>
+  <button class="lf-rec" id="lfRecBtn"><b id="lfRec"></b><small id="lfMoshaf"></small></button>
+  <div class="lf-seek"><input type="range" id="lfSeek" min="0" max="1" step="0.1" value="0" aria-label="position"><div class="lf-times"><span id="lfCur">0:00</span><span id="lfDur">--:--</span></div></div>
+  <div class="lf-ctrl">
+    <button class="lf-ic" id="lfShuffle" data-i18n-aria="ls.shuffle"><svg viewBox="0 0 24 24"><path d="M3 7h3c5 0 7 10 12 10h3M3 17h3c2 0 3.5-1.5 4.7-3.5M13.3 9.5C14.5 7.6 16 7 18 7h3M18 4l3 3-3 3M18 14l3 3-3 3"/></svg></button>
+    <button class="lf-ic flip" id="lfPrev" data-i18n-aria="ls.prev"><svg viewBox="0 0 24 24" class="fill"><path d="M6 5v14M19 5 9 12l10 7z"/></svg></button>
+    <button class="lf-play" id="lfPlay" data-i18n-aria="player.play"><svg viewBox="0 0 24 24" id="lfIcon"><path d="M7 5v14l12-7z"/></svg></button>
+    <button class="lf-ic flip" id="lfNext" data-i18n-aria="ls.next"><svg viewBox="0 0 24 24" class="fill"><path d="M18 5v14M5 5l10 7-10 7z"/></svg></button>
+    <button class="lf-ic" id="lfRepeat" data-mode="all" data-i18n-aria="ls.repeat_all"><svg viewBox="0 0 24 24"><path d="M4 11V9a3 3 0 0 1 3-3h12M16 3l3 3-3 3M20 13v2a3 3 0 0 1-3 3H5M8 21l-3-3 3-3"/></svg><i>1</i></button>
+  </div>
+  <div class="lf-row">
+    <button class="pill" id="lfBack" data-i18n-aria="ls.back10">−10s</button>
+    <button class="pill" id="lfSpeed" data-i18n-aria="ls.speed">1×</button>
+    <button class="pill" id="lfSleep"></button>
+    <button class="pill" id="lfFwd" data-i18n-aria="ls.fwd10">+10s</button>
+  </div>
+</div>
+
 <nav class="tabbar" id="tabbar">
   <button data-go="home" aria-current="page"><svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span data-i18n="nav.home"></span></button>
   <button data-go="quran"><svg viewBox="0 0 24 24"><path d="M4 5c3-1.5 5.5-1.5 8 0v15c-2.5-1.5-5-1.5-8 0zM20 5c-3-1.5-5.5-1.5-8 0v15c2.5-1.5 5-1.5 8 0z"/></svg><span data-i18n="nav.quran"></span></button>
+  <button data-go="listen"><svg viewBox="0 0 24 24"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="5" height="7" rx="2"/><rect x="16" y="14" width="5" height="7" rx="2"/></svg><span data-i18n="nav.listen"></span></button>
   <button data-go="learn"><svg viewBox="0 0 24 24"><path d="M12 4 2 9l10 5 10-5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/></svg><span data-i18n="nav.learn"></span></button>
   <button data-go="ai"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg><span data-i18n="nav.ai"></span></button>
   <button data-go="more"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span data-i18n="nav.more"></span></button>
@@ -378,6 +435,7 @@
 <script src="config.js"></script>
 <script src="vendor/adhan.umd.min.js"></script>
 <script src="i18n.js"></script>
+<script src="i18n-mp3.js"></script>
 <script src="app.js"></script>
 <script src="learn.js"></script>
 <script src="recite.js"></script>
@@ -390,5 +448,6 @@
 <script src="names.js"></script>
 <script src="extras.js"></script>
 <script src="offline.js"></script>
+<script src="listen.js"></script>
 </body>
 </html>

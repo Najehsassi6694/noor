@@ -3,5 +3,5 @@
    Laissez vide pour publier l'application sans assistant IA : les boutons d'IA restent alors cachés. */
 window.NOOR_CONFIG = {
   aiUrl: "",
-  version: "1.0.0"
+  version: "1.0.1"
 };

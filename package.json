@@ -1,6 +1,6 @@
 {
   "name": "noor",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "NOOR - Coran, récitation, mémorisation, prières et assistant IA",
   "scripts": {
@@ -20,6 +20,7 @@
     "@capacitor/ios": "^8.6.2",
     "@capacitor/local-notifications": "^8.3.1",
     "@capacitor/share": "^8.0.3",
+    "@capgo/capacitor-media-session": "^8.1.12",
     "adhan": "^4.4.3",
     "http-server": "^14.1.1"
   },
