@@ -1,6 +1,6 @@
 {
   "name": "noor",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "private": true,
   "description": "NOOR - Coran, récitation, mémorisation, prières et assistant IA",
   "scripts": {

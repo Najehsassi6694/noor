@@ -1,1 +1,2 @@
-New: “Listen” tab — the complete Quran in audio, surah by surah, with 244 reciters (Alafasy, Sudais, Shuraim, Abdul Basit, Minshawi, Husary…) and several riwayat. Playback continues with the screen locked, with lock-screen controls. Download to listen offline, repeat, shuffle, speed and sleep timer.
+Better reading: the name « الله » is highlighted throughout the Quran (can be turned off). Your choice to show or hide the translation is remembered, so you can read the Arabic alone without interruption. Page-by-page Mushaf: swipe to turn the pages, like a book. Hijri and Gregorian dates fixed in Arabic, with a Hijri day adjustment.
+Also: the Listen tab — the full Quran in audio, 244 reciters, playback with the screen locked.
