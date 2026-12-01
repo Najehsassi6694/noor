@@ -31,7 +31,7 @@ const navLang = (navigator.language || "fr").slice(0, 2);
 const defLang = ["ar", "en", "fr"].includes(navLang) ? navLang : "fr";
 let Q, JUZ, MAN, TJ = null, OFF = [], OKS = new Array(114).fill(false);
 const S = {
-  settings: Object.assign({ lang: defLang, trLang: defLang === "ar" ? "none" : defLang, reciter: "Alafasy/mp3/", repeat: 1, goal: 10, theme: "auto", wbw: false, aiUrl: "", size: 2, mode: "verse", taj: false, city: "tunis", method: "MuslimWorldLeague", madhab: "shafi", notif: false, lat: null, lng: null }, store.get("settings", {})),
+  settings: Object.assign({ lang: defLang, trLang: defLang === "ar" ? "none" : defLang, reciter: "Alafasy/mp3/", repeat: 1, goal: 10, theme: "auto", wbw: false, aiUrl: "", size: 2, mode: "verse", taj: false, city: "tunis", method: "MuslimWorldLeague", madhab: "shafi", notif: false, lat: null, lng: null, showTr: true, allah: true, hijriAdj: 0, arMonths: "std" }, store.get("settings", {})),
   /* adresse du serveur IA de production (www/config.js), si l'utilisateur n'en a pas saisi une autre */
   get aiUrl() { return (this.settings.aiUrl || window.NOOR_CONFIG?.aiUrl || "").trim() },
   bookmarks: store.get("bm", []), memo: store.get("memo", {}), last: store.get("last", { s: 1, a: 1 }), days: store.get("days", {}), tasbih: store.get("tasbih", { day: "", total: 0 }),
@@ -49,6 +49,13 @@ const okS = s => OKS[s - 1];
 const sName = s => LANG === "ar" ? "سورة " + Q.s[s - 1].ar : Q.s[s - 1].tr;
 const sMeaning = s => LANG === "fr" ? Q.s[s - 1].fr : LANG === "en" ? Q.s[s - 1].en : Q.s[s - 1].tr;
 const trOf = (s, a) => S.settings.trLang === "fr" ? Q.f[s - 1][a - 1] : S.settings.trLang === "en" ? Q.e[s - 1][a - 1] : "";
+/* Le nom « الله » : on compare le mot sans ses signes (harakât, signes coraniques) à ses 12 formes exactes dans le Coran
+   (ٱللَّه, وَٱللَّه, بِٱللَّه, تَٱللَّه, فَٱللَّه, أَبِٱللَّه, وَتَٱللَّه, لِلَّه, وَلِلَّه, فَلِلَّه, ءَآللَّه, ٱللَّهُمَّ) : 2 704 occurrences.
+   Les mots proches (خِلَٰلَهُ, ٱللَّهْوِ, ٱللَّهَبِ, لِلْهُدَىٰ…) ne sont pas pris. Le texte n'est jamais modifié : on l'entoure seulement d'un <span>. */
+const ALLAH_STRIP = /[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, ALLAH_RE = /^(?:(?:و|ف|ب|ت|أب|وت)?ٱلله|(?:و|ف)?لله|ءالله|ٱللهم)$/;
+const isAllah = w => ALLAH_RE.test(w.replace(ALLAH_STRIP, ""));
+const arHTML = txt => txt.split(" ").map(w => isAllah(w) ? `<span class="allah">${esc(w)}</span>` : esc(w)).join(" ");
+const showTr = () => S.settings.showTr !== false && S.settings.trLang !== "none";
 const locale = () => LANG === "ar" ? "ar" : LANG === "en" ? "en-GB" : "fr-FR";
 
 function toast(m) { const el = $("#toast"); el.textContent = m; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => el.hidden = true, 1900) }
@@ -119,7 +126,7 @@ function setLang(l, rerender = true) {
   window.Learn?.refresh(); window.Recite?.refresh(); window.Discover?.refresh();
   window.Pages?.refresh(); window.Khatm?.homeCard(); if (v === "khatm") window.Khatm?.render(); window.Revise?.refresh(); window.Vocab?.refresh(); window.Names?.refresh(); window.Listen?.refresh();
 }
-applyTheme(); setLang(S.settings.lang, false); mountThemeToggles();
+applyTheme(); applyAllah(); setLang(S.settings.lang, false); mountThemeToggles();
 
 /* ================= Démarrage ================= */
 (async function boot() {
@@ -209,7 +216,7 @@ function wordsHTML(s, a, taj, only) {
       }
       if (p < we) inner += esc(txt.slice(p, we));
     } else inner = esc(w);
-    out += `<span class="w">${inner}</span> `; pos = we + 1;
+    out += `<span class="w${isAllah(w) ? " allah" : ""}">${inner}</span> `; pos = we + 1;
   }
   return out.trim();
 }
@@ -265,12 +272,11 @@ function initHome() {
   setInterval(() => { if (!$("#v-home").hidden) renderPrayerCard() }, 30000);
 }
 function initHomeStatic() {
-  const d = new Date(); let hijri = "";
-  try { hijri = new Intl.DateTimeFormat(locale() + "-u-ca-islamic-umalqura", { day: "numeric", month: "long", year: "numeric" }).format(d) } catch { }
-  $("#hdate").textContent = d.toLocaleDateString(locale(), { weekday: "long", day: "numeric", month: "long" }) + (hijri ? " · " + hijri : "");
+  const d = new Date();
+  $("#hdate").textContent = NoorDate.gregText(d) + " · " + NoorDate.hijriText(d);
   const k = votdKey(), [s, a] = pr(k);
   $("#votdRef").textContent = `${sName(s)} ${k}`;
-  $("#votdAr").textContent = okS(s) ? Q.a[s - 1][a - 1] : "—";
+  $("#votdAr").innerHTML = okS(s) ? arHTML(Q.a[s - 1][a - 1]) : "—";
   $("#votdTr").textContent = trOf(s, a); $("#votdTr").hidden = !trOf(s, a);
   const showAll = initHomeStatic.allDuas;
   $("#duaMore").textContent = showAll ? t("home.duas_less") : t("home.duas_all", { n: num(DUAS.length) });
@@ -311,7 +317,7 @@ function surahRow(s) {
 function miniVerse(s, a, extra = "") {
   if (!okS(s)) return `<div class="blocked">${s}:${a} — ${t("quran.blocked_mini")}</div>`;
   const tr = extra || esc(trOf(s, a));
-  return `<button class="mini-verse" data-s="${s}" data-a="${a}"><span class="eyebrow"><span class="ref">${s}:${a}</span>${esc(sName(s))}</span><span class="ar" lang="ar" dir="rtl">${esc(Q.a[s - 1][a - 1])}</span>${tr ? `<span class="tr" dir="auto">${tr}</span>` : ""}<span class="src">${t("quran.verified")}</span></button>`;
+  return `<button class="mini-verse" data-s="${s}" data-a="${a}"><span class="eyebrow"><span class="ref">${s}:${a}</span>${esc(sName(s))}</span><span class="ar" lang="ar" dir="rtl">${arHTML(Q.a[s - 1][a - 1])}</span>${tr ? `<span class="tr" dir="auto">${tr}</span>` : ""}<span class="src">${t("quran.verified")}</span></button>`;
 }
 function renderQuranList() {
   const box = $("#quranList"), raw = $("#qSearch").value.trim();
@@ -355,7 +361,16 @@ function initReader() {
   $("#rOpts").onclick = () => $("#ropts").hidden = !$("#ropts").hidden;
   $("#oSize").value = S.settings.size; $("#oTaj").checked = S.settings.taj;
   $$("#ropts .seg button").forEach(b => { b.setAttribute("aria-selected", b.dataset.mode === S.settings.mode); b.onclick = async () => { if (b.dataset.mode === "pages") { $("#ropts").hidden = true; await window.Pages.load(); window.Pages.open(window.Pages.pageOf(cur, S.last.s === cur ? S.last.a : 1)); return } S.settings.mode = b.dataset.mode; saveSettings(); $$("#ropts .seg button").forEach(x => x.setAttribute("aria-selected", x === b)); renderSurah(cur) } });
-  $("#oTr").onchange = e => { $("#reader").classList.toggle("hide-tr", !e.target.checked) };
+  $("#oTr").onchange = e => {
+    S.settings.showTr = e.target.checked;
+    let rerender = !$("#reader .verse .tr") && e.target.checked;
+    if (e.target.checked && S.settings.trLang === "none") S.settings.trLang = LANG === "fr" ? "fr" : "en";
+    saveSettings(); syncTrOpts();
+    keepAnchor(() => rerender ? renderSurah(cur, 0, true) : $("#reader").classList.toggle("hide-tr", !showTr()));
+  };
+  $("#oTrLang").onclick = e => { const b = e.target.closest("button"); if (!b || b.dataset.tl === S.settings.trLang) return; S.settings.trLang = b.dataset.tl; saveSettings(); syncTrOpts(); keepAnchor(() => renderSurah(cur, 0, true)) };
+  $("#oAllah").checked = S.settings.allah !== false;
+  $("#oAllah").onchange = e => { S.settings.allah = e.target.checked; saveSettings(); applyAllah() };
   $("#oTaj").onchange = async e => { S.settings.taj = e.target.checked; saveSettings(); if (S.settings.taj) await loadTajweed(); const y = scrollY; renderSurah(cur); scrollTo(0, y) };
   $("#oHifz").onchange = e => { $("#reader").classList.toggle("hifz", e.target.checked); $$("#reader .w").forEach(w => w.classList.remove("shown")) };
   $("#oSize").oninput = e => { S.settings.size = +e.target.value; saveSettings(); applyTheme() };
@@ -378,17 +393,36 @@ function initReader() {
   observer.reset = () => { dwell.forEach(clearTimeout); dwell.clear() };
 }
 function openSurah(s, a = 0) { route("reader"); renderSurah(s, a) }
-function renderSurah(n, focusA = 0) {
+/* Garde le verset du haut de l'écran à la même place pendant un changement d'affichage (évite les sauts). */
+function keepAnchor(fn) {
+  const R = $("#reader"); let el = null, top = 0;
+  for (const x of R.querySelectorAll(".verse,.mv")) { const r = x.getBoundingClientRect(); if (r.bottom > 70) { el = x; top = r.top; break } }
+  const id = el?.id; fn();
+  if (!id) return;
+  // les versets hors écran (content-visibility) prennent leur vraie hauteur peu à peu : on recale pendant quelques images
+  const t0 = performance.now(), fix = () => {
+    const n = document.getElementById(id); if (!n) return;
+    const d = n.getBoundingClientRect().top - top; if (Math.abs(d) > 1) scrollBy(0, d);
+    if (performance.now() - t0 < 600) requestAnimationFrame(fix);
+  };
+  fix();
+}
+function syncTrOpts() {
+  $("#oTr").checked = showTr();
+  $("#oTrLang").hidden = !showTr();
+  $$("#oTrLang button").forEach(b => b.setAttribute("aria-selected", b.dataset.tl === S.settings.trLang));
+}
+function applyAllah() { document.documentElement.classList.toggle("allah-off", S.settings.allah === false) }
+function renderSurah(n, focusA = 0, keep = false) {
   cur = n; const s = Q.s[n - 1], R = $("#reader"), taj = S.settings.taj && !!TJ;
   $("#rTitle").textContent = LANG === "ar" ? sName(n) : `${s.n}. ${s.tr}`;
   $("#rSub").textContent = `${sMeaning(n)} · ${t("quran.n_verses", { n: num(s.c) })}`;
-  $("#oTr").checked = S.settings.trLang !== "none"; $("#oTr").disabled = S.settings.trLang === "none";
-  R.classList.toggle("hide-tr", S.settings.trLang === "none");
+  syncTrOpts(); R.classList.toggle("hide-tr", !showTr());
   R.classList.toggle("taj-on", taj);
   observer.disconnect(); observer.reset?.();
   if (!okS(n)) { R.innerHTML = `<div class="blocked" style="margin-top:20px">${t("reader.blocked")}</div>`; return }
   let h = `<div class="s-banner"><span class="girih"></span><div class="arn" lang="ar">سُورَةُ ${esc(s.ar)}</div><h2>${esc(LANG === "ar" ? s.tr : s.tr + " — " + sMeaning(n))}</h2><p>${t("quran.n_verses", { n: num(s.c) })} · ${t(s.p === "makkah" ? "reader.mecca" : "reader.medina")}</p><div class="row-btns center"><button class="pill gold" data-play-surah>${t("reader.listen_surah")}</button>${window.Offline ? window.Offline.bannerButton(n) : ""}</div></div><div id="sAi" class="ai-slot"></div>`;
-  if (n !== 1 && n !== 9) h += `<div class="basmala" lang="ar">${taj ? wordsHTML(1, 1, true) : esc(Q.a[0][0])}</div>`;
+  if (n !== 1 && n !== 9) h += `<div class="basmala" lang="ar">${wordsHTML(1, 1, taj)}</div>`;
   if (S.settings.mode === "mushaf") {
     h += `<div class="mushaf" lang="ar">` + Q.a[n - 1].map((_, i) => `<span class="mv" id="v${n}-${i + 1}" data-v="${n}:${i + 1}" data-s="${n}" data-a="${i + 1}">${wordsHTML(n, i + 1, taj)}<span class="end">﴿${arNum(i + 1)}﴾</span></span> `).join("") + `</div>`;
   } else {
@@ -397,14 +431,14 @@ function renderSurah(n, focusA = 0) {
       h += `<article class="verse" id="v${n}-${a}" data-s="${n}" data-a="${a}">
         <div class="vbar"><span class="vnum">${k}</span>${S.bookmarks.includes(k) ? '<span class="vmark">★</span>' : ""}${S.memo[k] ? `<span class="vmark">${t("reader.memorized")}</span>` : ""}<button class="vmore" data-v="${k}" aria-label="${esc(t("reader.actions", { k }))}">⋯</button></div>
         <div class="ar" lang="ar" dir="rtl">${wordsHTML(n, a, taj)}<span class="end">﴿${arNum(a)}﴾</span></div>
-        ${tr ? `<p class="tr" dir="auto">${esc(tr)}</p>` : ""}</article>`;
+        ${tr && showTr() ? `<p class="tr" dir="auto">${esc(tr)}</p>` : ""}</article>`;
     }
   }
   if (n < 114) h += `<button class="next-surah" data-next="${n + 1}">${t("reader.next", { s: esc(sName(n + 1)) })}</button>`;
   R.innerHTML = h;
   R.querySelectorAll("[data-a]").forEach(el => observer.observe(el));
-  if (focusA > 1) { const el = $(`#v${n}-${focusA}`); if (el) { el.scrollIntoView({ block: "center" }); el.classList.add("flash") } } else scrollTo(0, 0);
-  S.last = { s: n, a: focusA || 1 }; store.set("last", S.last);
+  if (focusA > 1) { const el = $(`#v${n}-${focusA}`); if (el) { el.scrollIntoView({ block: "center" }); el.classList.add("flash") } } else if (!keep) scrollTo(0, 0);
+  if (!keep) S.last = { s: n, a: focusA || 1 }; store.set("last", S.last);
   Player.highlight();
 }
 let saveT;
@@ -636,6 +670,8 @@ function fillSelects() {
   $("#methodSel").innerHTML = Object.entries(METHODS).map(([k, v]) => `<option value="${k}">${v[LI()]}</option>`).join(""); $("#methodSel").value = S.settings.method;
   $("#repeatSel").innerHTML = [1, 3, 5, 10].map(n => `<option value="${n}">${t("set.times", { n: num(n) })}</option>`).join(""); $("#repeatSel").value = S.settings.repeat;
   $("#langSel").value = LANG; $("#trSel").value = S.settings.trLang;
+  $("#hijriAdj").innerHTML = [-2, -1, 0, 1, 2].map(n => `<option value="${n}">${n ? (n > 0 ? "+" : "−") + num(Math.abs(n)) + " " + t("set.days") : t("set.hijri_none")}</option>`).join(""); $("#hijriAdj").value = S.settings.hijriAdj || 0; $("#hijriNow").textContent = NoorDate.hijriText(new Date());
+  $("#arMonths").innerHTML = Object.entries(NoorDate.GREG_AR).map(([k, v]) => `<option value="${k}">${t("set.months_" + k)} (${v[0]}، ${v[1]})</option>`).join(""); $("#arMonths").value = S.settings.arMonths || "std";
 }
 function initMore() {
   $$("#v-more .seg button").forEach(b => b.onclick = () => setMoreTab(b.dataset.m));
@@ -669,7 +705,9 @@ function initMore() {
   $("#reciterSel").innerHTML = RECITERS.map(([v, n]) => `<option value="${v}">${n}</option>`).join("");
   $("#reciterSel").value = S.settings.reciter; $("#goalSel").value = S.settings.goal; $("#themeSel").value = S.settings.theme; $("#aiUrl").value = S.settings.aiUrl; if (window.NOOR_CONFIG?.aiUrl) $("#aiUrl").placeholder = window.NOOR_CONFIG.aiUrl;
   $("#langSel").onchange = e => setLang(e.target.value);
-  $("#trSel").onchange = e => { S.settings.trLang = e.target.value; saveSettings(); initHomeStatic() };
+  $("#trSel").onchange = e => { S.settings.trLang = e.target.value; if (e.target.value !== "none") S.settings.showTr = true; saveSettings(); initHomeStatic() };
+  $("#hijriAdj").onchange = e => { S.settings.hijriAdj = +e.target.value; saveSettings(); initHomeStatic(); $("#hijriNow").textContent = NoorDate.hijriText(new Date()) };
+  $("#arMonths").onchange = e => { S.settings.arMonths = e.target.value; saveSettings(); initHomeStatic() };
   $("#reciterSel").onchange = e => { S.settings.reciter = e.target.value; saveSettings(); toast(t("set.reciter_changed")) };
   $("#repeatSel").onchange = e => { S.settings.repeat = +e.target.value; saveSettings() };
   $("#goalSel").onchange = e => { S.settings.goal = +e.target.value; saveSettings() };

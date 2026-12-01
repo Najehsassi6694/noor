@@ -33,7 +33,7 @@ function render() {
   let rows = "";
   for (let i = 0; i < p.days; i++) {
     const [a, b] = rangeFor(p, i), date = new Date(new Date(p.start).getTime() + i * 864e5);
-    rows += `<div class="kh-row ${done.has(i) ? "done" : ""} ${i === d ? "now" : ""}"><button class="kh-check" data-day="${i}" aria-pressed="${done.has(i)}" aria-label="${esc(t("khatm.mark"))}">${done.has(i) ? "✓" : num(i + 1)}</button><span class="kh-txt"><b>${t("khatm.pages", { a: num(a), b: num(b) })}</b><small>${date.toLocaleDateString(locale(), { weekday: "short", day: "numeric", month: "short" })}</small></span><button class="pill" data-read="${a}">${t("khatm.read")}</button></div>`;
+    rows += `<div class="kh-row ${done.has(i) ? "done" : ""} ${i === d ? "now" : ""}"><button class="kh-check" data-day="${i}" aria-pressed="${done.has(i)}" aria-label="${esc(t("khatm.mark"))}">${done.has(i) ? "✓" : num(i + 1)}</button><span class="kh-txt"><b>${t("khatm.pages", { a: num(a), b: num(b) })}</b><small>${NoorDate.gregText(date, { weekday: "short", short: true })}</small></span><button class="pill" data-read="${a}">${t("khatm.read")}</button></div>`;
   }
   B.innerHTML = `<div class="card kh-sum"><div class="ring" style="--v:${done.size / p.days}"><span>${num(done.size)}/${num(p.days)}</span></div><div><b>${st.finished ? t("khatm.finished") : t("khatm.today", { d: num(d + 1), n: num(p.days) })}</b><span class="muted small">${st.behind ? t("khatm.behind", { n: num(st.behind) }) : t("khatm.on_track")}</span></div></div>
     <div class="kh-list">${rows}</div>

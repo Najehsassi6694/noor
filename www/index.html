@@ -143,6 +143,8 @@
     <div class="ropts" id="ropts" hidden>
       <div class="seg small"><button data-mode="verse" aria-selected="true" data-i18n="reader.verse_by_verse"></button><button data-mode="mushaf" aria-selected="false" data-i18n="reader.mushaf"></button><button data-mode="pages" aria-selected="false" data-i18n="reader.pages"></button></div>
       <label class="tog"><input type="checkbox" id="oTr" checked> <span data-i18n="reader.translation"></span></label>
+      <div class="seg small" id="oTrLang"><button data-tl="fr" data-i18n="set.tr_fr"></button><button data-tl="en" data-i18n="set.tr_en"></button></div>
+      <label class="tog"><input type="checkbox" id="oAllah" checked> <span data-i18n="reader.allah"></span></label>
       <label class="tog"><input type="checkbox" id="oTaj"> <span data-i18n="reader.tajweed"></span></label>
       <label class="tog"><input type="checkbox" id="oWbw"> <span data-i18n="reader.wbw"></span></label>
       <label class="tog"><input type="checkbox" id="oHifz"> <span data-i18n="reader.hifz"></span></label>
@@ -210,7 +212,7 @@
       <span style="width:42px"></span>
     </header>
     <div class="pg-wrap">
-      <div class="mframe"><div class="pg-head"><span id="pgSurah"></span></div><div id="mpage" class="mpage" lang="ar" dir="rtl"></div><div class="pg-foot" id="pgNum"></div></div>
+      <div class="pg-stage" id="pgStage"><div class="mframe" id="pgFrame"><div class="pg-head"><span id="pgSurah"></span></div><div id="mpage" class="mpage" lang="ar" dir="rtl"></div><div class="pg-foot" id="pgNum"></div></div></div>
       <div class="pg-nav"><button class="pill" id="pgNext" data-i18n="page.next"></button><label class="pg-go"><span data-i18n="page.go"></span><input id="pgInput" type="number" min="1" max="604" inputmode="numeric"></label><button class="pill" id="pgPrev" data-i18n="page.prev"></button></div>
     </div>
   </section>
@@ -347,6 +349,8 @@
         <div class="card">
           <label class="field"><span data-i18n="set.language"></span><select id="langSel"><option value="fr">Français</option><option value="en">English</option><option value="ar">العربية</option></select></label>
           <label class="field"><span data-i18n="set.translation"></span><select id="trSel"><option value="fr" data-i18n="set.tr_fr"></option><option value="en" data-i18n="set.tr_en"></option><option value="none" data-i18n="set.tr_none"></option></select></label>
+          <label class="field"><span data-i18n="set.hijri_adj"></span><select id="hijriAdj"></select><small class="muted" id="hijriNow"></small></label>
+          <label class="field"><span data-i18n="set.ar_months"></span><select id="arMonths"></select></label>
           <label class="field"><span data-i18n="set.reciter"></span><select id="reciterSel"></select></label>
           <label class="field"><span data-i18n="set.repeat"></span><select id="repeatSel"></select></label>
           <label class="field"><span data-i18n="set.goal"></span><select id="goalSel"><option>5</option><option>10</option><option>20</option><option>50</option><option>100</option></select></label>
@@ -436,6 +440,7 @@
 <script src="vendor/adhan.umd.min.js"></script>
 <script src="i18n.js"></script>
 <script src="i18n-mp3.js"></script>
+<script src="calendar.js"></script>
 <script src="app.js"></script>
 <script src="learn.js"></script>
 <script src="recite.js"></script>

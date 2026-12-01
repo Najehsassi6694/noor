@@ -178,7 +178,7 @@ function newRound() {
 function openKidsSurah(n) {
   const box = $("#kSurah");
   box.innerHTML = `<div class="card ksurah"><div class="s-banner"><span class="girih"></span><div class="arn" lang="ar">سُورَةُ ${esc(Q.s[n - 1].ar)}</div><h2>${esc(LANG === "ar" ? "" : Q.s[n - 1].tr)}</h2><div class="row-btns center"><button class="pill gold" data-kplay="${n}">${t("kids.listen_surah")}</button></div></div>
-    ${okS(n) ? Q.a[n - 1].map((v, i) => `<div class="kverse" id="kv${n}-${i + 1}" data-s="${n}" data-a="${i + 1}"><span class="vnum">${num(i + 1)}</span><p class="ar" lang="ar" dir="rtl">${esc(v)}<span class="end">﴿${arNum(i + 1)}﴾</span></p>${trOf(n, i + 1) ? `<p class="tr" dir="auto">${esc(trOf(n, i + 1))}</p>` : ""}</div>`).join("") : `<div class="blocked">${t("reader.blocked")}</div>`}</div>`;
+    ${okS(n) ? Q.a[n - 1].map((v, i) => `<div class="kverse" id="kv${n}-${i + 1}" data-s="${n}" data-a="${i + 1}"><span class="vnum">${num(i + 1)}</span><p class="ar" lang="ar" dir="rtl">${arHTML(v)}<span class="end">﴿${arNum(i + 1)}﴾</span></p>${trOf(n, i + 1) ? `<p class="tr" dir="auto">${esc(trOf(n, i + 1))}</p>` : ""}</div>`).join("") : `<div class="blocked">${t("reader.blocked")}</div>`}</div>`;
   box.scrollIntoView({ behavior: "smooth" });
 }
 function initKids() {
