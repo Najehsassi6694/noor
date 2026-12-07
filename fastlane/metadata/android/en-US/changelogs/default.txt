@@ -1,2 +1,2 @@
-Better reading: the name « الله » is highlighted throughout the Quran (can be turned off). Your choice to show or hide the translation is remembered, so you can read the Arabic alone without interruption. Page-by-page Mushaf: swipe to turn the pages, like a book. Hijri and Gregorian dates fixed in Arabic, with a Hijri day adjustment.
-Also: the Listen tab — the full Quran in audio, 244 reciters, playback with the screen locked.
+Fix: verses in long surahs (such as Ayat al-Kursi) now open at the right place. "Resume reading" reopens the Mushaf page if you were reading by page. New option to keep the screen on while reading. Clearer date on the home screen.
+Still here: « الله » highlighted, translation on or off, swipe to turn pages, and the Listen tab with 244 reciters.

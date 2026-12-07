@@ -1,2 +1,2 @@
-Lecture améliorée : le nom « الله » est mis en valeur dans tout le Coran (désactivable). Le choix d’afficher ou masquer la traduction est retenu, pour lire l’arabe seul sans interruption. Mushaf par pages : tournez les pages en glissant, comme dans un livre. Dates hégirienne et grégorienne corrigées en arabe, avec ajustement du jour hégirien.
-Rappel : onglet « Écouter » — Coran complet en audio, 244 récitateurs, lecture écran verrouillé.
+Correctif : les versets des longues sourates (comme Ayat al-Kursi) s'ouvrent maintenant au bon endroit. « Reprendre la lecture » rouvre la page du Mushaf si vous lisiez par pages. Nouvelle option pour garder l'écran allumé pendant la lecture. Date de l'accueil plus lisible.
+Toujours : « الله » mis en valeur, traduction au choix, pages tournées en glissant, et l'onglet « Écouter » avec 244 récitateurs.
