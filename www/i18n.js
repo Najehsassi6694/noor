@@ -660,19 +660,19 @@ function applyI18n(root = document) {
 
 /* Lecture : « الله » mis en valeur, traduction au choix, calendrier, pages en glissant */
 Object.assign(I18N.fr, {
-  "reader.allah": "Mettre en valeur « الله »",
+  "reader.allah": "Mettre en valeur « الله »", "reader.awake": "Garder l'écran allumé pendant la lecture",
   "set.hijri_adj": "Date hégirienne (ajustement)", "set.hijri_none": "Calendrier Umm al-Qura, sans décalage", "set.days": "jour(s)",
   "set.ar_months": "Mois grégoriens en arabe", "set.months_std": "Standard", "set.months_maghreb": "Maghreb", "set.months_levant": "Levant",
   "page.swipe": "Glissez horizontalement pour tourner les pages",
 });
 Object.assign(I18N.en, {
-  "reader.allah": "Highlight « الله »",
+  "reader.allah": "Highlight « الله »", "reader.awake": "Keep the screen on while reading",
   "set.hijri_adj": "Hijri date (adjustment)", "set.hijri_none": "Umm al-Qura calendar, no offset", "set.days": "day(s)",
   "set.ar_months": "Gregorian months in Arabic", "set.months_std": "Standard", "set.months_maghreb": "Maghreb", "set.months_levant": "Levant",
   "page.swipe": "Swipe sideways to turn the pages",
 });
 Object.assign(I18N.ar, {
-  "reader.allah": "تمييز لفظ الجلالة « الله »",
+  "reader.allah": "تمييز لفظ الجلالة « الله »", "reader.awake": "إبقاء الشاشة مضاءة أثناء القراءة",
   "set.hijri_adj": "التاريخ الهجري (تعديل)", "set.hijri_none": "تقويم أم القرى، دون تعديل", "set.days": "يوم",
   "set.ar_months": "أسماء الأشهر الميلادية", "set.months_std": "الأسماء الشائعة", "set.months_maghreb": "المغرب العربي", "set.months_levant": "بلاد الشام والعراق",
   "page.swipe": "اسحب أفقيًا لتقليب الصفحات",

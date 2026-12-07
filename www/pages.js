@@ -58,7 +58,8 @@ function render() {
   $("#pgInput").value = cur;
   $("#pgTitle").textContent = t("page.page", { n: num(cur) });
   fit(box); document.fonts?.ready.then(() => fit(box)); setTimeout(() => fit(box), 300);
-  store.set("page", cur);
+  store.set("page", cur); store.set("lastView", "page");
+  { const [s0, a0] = Object.values(p.lines)[0]?.[0] || [1, 1]; if (okS(s0)) { S.last = { s: s0, a: a0 }; store.set("last", S.last) } }
   Player.highlight();
   // une page restée 10 s à l'écran compte comme lue
   clearTimeout(dwellT);

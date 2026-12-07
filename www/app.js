@@ -31,7 +31,7 @@ const navLang = (navigator.language || "fr").slice(0, 2);
 const defLang = ["ar", "en", "fr"].includes(navLang) ? navLang : "fr";
 let Q, JUZ, MAN, TJ = null, OFF = [], OKS = new Array(114).fill(false);
 const S = {
-  settings: Object.assign({ lang: defLang, trLang: defLang === "ar" ? "none" : defLang, reciter: "Alafasy/mp3/", repeat: 1, goal: 10, theme: "auto", wbw: false, aiUrl: "", size: 2, mode: "verse", taj: false, city: "tunis", method: "MuslimWorldLeague", madhab: "shafi", notif: false, lat: null, lng: null, showTr: true, allah: true, hijriAdj: 0, arMonths: "std" }, store.get("settings", {})),
+  settings: Object.assign({ lang: defLang, trLang: defLang === "ar" ? "none" : defLang, reciter: "Alafasy/mp3/", repeat: 1, goal: 10, theme: "auto", wbw: false, aiUrl: "", size: 2, mode: "verse", taj: false, city: "tunis", method: "MuslimWorldLeague", madhab: "shafi", notif: false, lat: null, lng: null, awake: true, showTr: true, allah: true, hijriAdj: 0, arMonths: "std" }, store.get("settings", {})),
   /* adresse du serveur IA de production (www/config.js), si l'utilisateur n'en a pas saisi une autre */
   get aiUrl() { return (this.settings.aiUrl || window.NOOR_CONFIG?.aiUrl || "").trim() },
   bookmarks: store.get("bm", []), memo: store.get("memo", {}), last: store.get("last", { s: 1, a: 1 }), days: store.get("days", {}), tasbih: store.get("tasbih", { day: "", total: 0 }),
@@ -231,9 +231,23 @@ function initNav() {
   });
   addEventListener("popstate", () => route(location.hash.slice(1) || "home", false));
 }
+/* Écran allumé pendant la lecture (lecteur et Mushaf par pages), si l'option est active. API Screen Wake Lock. */
+const Awake = {
+  lock: null, view: "", native: false,
+  async update(v = this.view) {
+    this.view = v;
+    const want = S.settings.awake !== false && (v === "reader" || v === "page") && document.visibilityState === "visible";
+    const KA = Plugin("KeepAwake"); // application Android/iOS : extension native, plus fiable que le navigateur
+    if (KA) { if (want !== this.native) { this.native = want; try { await (want ? KA.keepAwake() : KA.allowSleep()) } catch { } } return }
+    if (want && !this.lock && navigator.wakeLock) { try { this.lock = await navigator.wakeLock.request("screen"); this.lock.addEventListener("release", () => { this.lock = null }) } catch { this.lock = null } }
+    else if (!want && this.lock) { try { await this.lock.release() } catch { } this.lock = null }
+  },
+};
+document.addEventListener("visibilitychange", () => Awake.update());
 function route(v, push = true) {
   if (!VIEWS.includes(v)) v = "home";
   VIEWS.forEach(x => $("#v-" + x).hidden = x !== v);
+  Awake.update(v);
   const tab = TAB_OF[v] || v;
   $$(".tabbar button").forEach(b => b.dataset.go === tab ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
   document.body.classList.toggle("composer-on", v === "ai");
@@ -264,7 +278,7 @@ function initHome() {
   $("#votdOpen").onclick = () => openSurah(s, a);
   $("#votdTafsir").onclick = () => window.Learn?.openTafsir(s, a);
   $("#votdExplain").onclick = () => explainVerse(s, a, $("#votdAi"));
-  $("#continueCard").onclick = e => { if (e.target.closest("#contPlay")) { e.stopPropagation(); Player.start(S.last.s, S.last.a) } else openSurah(S.last.s, S.last.a) };
+  $("#continueCard").onclick = e => { if (e.target.closest("#contPlay")) { e.stopPropagation(); Player.start(S.last.s, S.last.a) } else if (store.get("lastView") === "page") window.Pages.load().then(ok => ok ? window.Pages.open(store.get("page", 1)) : openSurah(S.last.s, S.last.a)); else openSurah(S.last.s, S.last.a) };
   $("#goSettings").onclick = () => { route("more"); setMoreTab("settings") };
   $("#prayerCard").onclick = () => { route("more"); setMoreTab("prayer") };
   $("#duaList").onclick = e => { const b = e.target.closest(".dua"); if (b) { const [s, a] = pr(b.dataset.k); openSheet(s, a) } };
@@ -273,7 +287,7 @@ function initHome() {
 }
 function initHomeStatic() {
   const d = new Date();
-  $("#hdate").textContent = NoorDate.gregText(d) + " · " + NoorDate.hijriText(d);
+  $("#hdate").innerHTML = `<span>${esc(NoorDate.gregText(d))}</span><span>${esc(NoorDate.hijriText(d))}</span>`;
   const k = votdKey(), [s, a] = pr(k);
   $("#votdRef").textContent = `${sName(s)} ${k}`;
   $("#votdAr").innerHTML = okS(s) ? arHTML(Q.a[s - 1][a - 1]) : "—";
@@ -288,7 +302,7 @@ function renderHome() {
   $("#hello").textContent = t(h < 5 ? "home.night" : h < 12 ? "home.morning" : h < 18 ? "home.afternoon" : "home.evening");
   const { s, a } = S.last, su = Q.s[s - 1];
   $("#contTitle").textContent = LANG === "ar" ? sName(s) : `${num(su.n)}. ${su.tr}`;
-  $("#contSub").textContent = `${t("home.verse_of", { a: num(a), c: num(su.c) })} · ${sMeaning(s)}`;
+  $("#contSub").textContent = store.get("lastView") === "page" ? `${t("page.page", { n: num(store.get("page", 1)) })} · ${sMeaning(s)}` : `${t("home.verse_of", { a: num(a), c: num(su.c) })} · ${sMeaning(s)}`;
   $("#contAr").textContent = su.ar;
   const n = S.days[today()] || 0, g = +S.settings.goal;
   $("#ringWird").style.setProperty("--v", Math.min(1, n / g)); $("#ringWirdTxt").textContent = `${num(Math.min(n, 999))}/${num(g)}`;
@@ -369,6 +383,8 @@ function initReader() {
     keepAnchor(() => rerender ? renderSurah(cur, 0, true) : $("#reader").classList.toggle("hide-tr", !showTr()));
   };
   $("#oTrLang").onclick = e => { const b = e.target.closest("button"); if (!b || b.dataset.tl === S.settings.trLang) return; S.settings.trLang = b.dataset.tl; saveSettings(); syncTrOpts(); keepAnchor(() => renderSurah(cur, 0, true)) };
+  $("#oAwake").checked = S.settings.awake !== false; $("#oAwake").closest("label").hidden = !navigator.wakeLock && !Plugin("KeepAwake");
+  $("#oAwake").onchange = e => { S.settings.awake = e.target.checked; saveSettings(); Awake.update() };
   $("#oAllah").checked = S.settings.allah !== false;
   $("#oAllah").onchange = e => { S.settings.allah = e.target.checked; saveSettings(); applyAllah() };
   $("#oTaj").onchange = async e => { S.settings.taj = e.target.checked; saveSettings(); if (S.settings.taj) await loadTajweed(); const y = scrollY; renderSurah(cur); scrollTo(0, y) };
@@ -393,6 +409,21 @@ function initReader() {
   observer.reset = () => { dwell.forEach(clearTimeout); dwell.clear() };
 }
 function openSurah(s, a = 0) { route("reader"); renderSurah(s, a) }
+/* Amène un verset au milieu de l'écran. Les versets hors écran (content-visibility) n'ont qu'une hauteur estimée :
+   un seul scrollIntoView tombe à côté dans les longues sourates (2:255 arrivait à 5 000 px du verset). On recentre donc
+   jusqu'à ce que la position se stabilise, et on s'arrête dès que l'utilisateur fait défiler lui-même. */
+function centerOn(el) {
+  centerOn.ac?.abort(); const ac = centerOn.ac = new AbortController(), t0 = performance.now(); let still = 0;
+  for (const ev of ["touchstart", "wheel", "keydown", "mousedown"]) addEventListener(ev, () => ac.abort(), { once: true, passive: true, signal: ac.signal });
+  const step = () => {
+    if (ac.signal.aborted || !el.isConnected) return;
+    const r = el.getBoundingClientRect(), top = $(".rhead")?.getBoundingClientRect().bottom || 60;
+    const d = r.height > innerHeight - top - 40 ? r.top - top - 12 : r.top + r.height / 2 - (top + innerHeight) / 2;
+    if (Math.abs(d) > 2) { scrollBy(0, d); still = 0 } else if (++still > 4) return ac.abort();
+    if (performance.now() - t0 < 2000) requestAnimationFrame(step); else ac.abort();
+  };
+  el.scrollIntoView({ block: "center" }); requestAnimationFrame(step);
+}
 /* Garde le verset du haut de l'écran à la même place pendant un changement d'affichage (évite les sauts). */
 function keepAnchor(fn) {
   const R = $("#reader"); let el = null, top = 0;
@@ -437,8 +468,8 @@ function renderSurah(n, focusA = 0, keep = false) {
   if (n < 114) h += `<button class="next-surah" data-next="${n + 1}">${t("reader.next", { s: esc(sName(n + 1)) })}</button>`;
   R.innerHTML = h;
   R.querySelectorAll("[data-a]").forEach(el => observer.observe(el));
-  if (focusA > 1) { const el = $(`#v${n}-${focusA}`); if (el) { el.scrollIntoView({ block: "center" }); el.classList.add("flash") } } else if (!keep) scrollTo(0, 0);
-  if (!keep) S.last = { s: n, a: focusA || 1 }; store.set("last", S.last);
+  if (focusA > 1) { const el = $(`#v${n}-${focusA}`); if (el) { centerOn(el); el.classList.add("flash") } } else if (!keep) scrollTo(0, 0);
+  if (!keep) { S.last = { s: n, a: focusA || 1 }; store.set("lastView", "reader") } store.set("last", S.last);
   Player.highlight();
 }
 let saveT;
@@ -526,7 +557,7 @@ const Player = {
     if (!this.on) return;
     const pk = $$(`#mpage .pk[data-k="${this.s}:${this.a}"]`); pk.forEach(x => x.classList.add("playing"));
     const el = $(`#v${this.s}-${this.a}`) || $(`#kv${this.s}-${this.a}`) || pk[0];
-    if (el && !el.closest("[hidden]")) { el.classList.add("playing"); el.scrollIntoView({ block: "center", behavior: "smooth" }) }
+    if (el && !el.closest("[hidden]")) { el.classList.add("playing"); const r = el.getBoundingClientRect(); if (Math.abs(r.top) < innerHeight * 2) el.scrollIntoView({ block: "center", behavior: "smooth" }); else centerOn(el) }
   },
   media() {
     if (!("mediaSession" in navigator)) return;

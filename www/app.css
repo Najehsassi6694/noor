@@ -81,7 +81,9 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke
 .salam{font-family:var(--f-naskh);color:var(--gold-ink);font-size:1.25rem;margin:0;line-height:1.4}
 .hello{font:500 clamp(1.45rem,6.2vw,1.9rem)/1.1 var(--f-display);margin:0;white-space:nowrap}
 .home-head>div:first-child{min-width:0}
-.date{font-size:.8rem;color:var(--muted);margin:4px 0 0}
+.date{font-size:.8rem;color:var(--muted);margin:4px 0 0;line-height:1.45}
+.date span{display:block;white-space:nowrap}
+.date span+span{color:var(--gold-ink)}
 .round{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--surface);border:1px solid var(--line);flex:none;color:var(--ink)}
 .card{position:relative;overflow:hidden;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:16px 18px;display:block;width:100%;text-align:start;box-shadow:var(--shadow)}
 .continue{background:var(--hero);color:var(--hero-ink);border:0;display:flex;flex-direction:column;gap:2px;padding:18px 20px}
