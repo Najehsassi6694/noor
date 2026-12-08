@@ -1,2 +1,2 @@
-Nouveau : onglet « Tajwid » dans Écouter, avec les récitations mujawwad (تجويد) des 8 récitateurs qui en ont enregistré, à côté du tartil (ترتيل). Dans la lecture, Minshawi et Husary en mujawwad.
-Correctif : les versets des longues sourates s'ouvrent au bon endroit. « Reprendre » rouvre la page du Mushaf. Option pour garder l'écran allumé. Date plus lisible.
+Nouveau : onglet « Tajwid » dans Écouter. Il réunit les récitations mujawwad (تجويد) des 8 récitateurs qui en ont enregistré une, à côté du tartil (ترتيل). Chaque enregistrement est nommé clairement : Tartil, Tajwid ou Enseignement, avec sa riwaya.
+Dans la lecture verset par verset : Minshawi et Husary en mujawwad, liste des récitateurs classée par style.

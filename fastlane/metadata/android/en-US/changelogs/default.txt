@@ -1,2 +1,2 @@
-New: a Mujawwad tab in Listen, with the mujawwad (تجويد) recitations of the 8 reciters who recorded one, next to murattal (ترتيل). In the reader, Minshawi and Husary in mujawwad.
-Fix: verses in long surahs open at the right place. "Resume" reopens the Mushaf page. Option to keep the screen on. Clearer date.
+New: a Mujawwad tab in Listen, with the mujawwad (تجويد) recitations of the 8 reciters who recorded one, next to murattal (ترتيل). Each recording is clearly named: Murattal, Mujawwad or Teaching, with its riwaya.
+In verse-by-verse reading: Minshawi and Husary in mujawwad, reciter list grouped by style.
