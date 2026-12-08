@@ -1,8 +1,8 @@
-﻿{
+{
   "name": "noor",
   "version": "1.0.4",
   "private": true,
-  "description": "NOOR - Coran, rÃ©citation, mÃ©morisation, priÃ¨res et assistant IA",
+  "description": "NOOR - Coran, récitation, mémorisation, prières et assistant IA",
   "scripts": {
     "serve": "npx http-server www -p 8080 -c-1",
     "android": "npx cap sync android && npx cap open android",
