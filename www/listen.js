@@ -1,5 +1,5 @@
 /* NOOR — écoute du Coran complet : sourates entières, plusieurs récitateurs et riwayat (mp3quran.net),
-   lecture continue écran verrouillé (session média native + service de premier plan sur Android),
+   commandes média du navigateur quand elles existent (pas de service de premier plan sur Android),
    téléchargement pour l'écoute sans connexion, répétition, aléatoire, vitesse et minuterie.
    Les fichiers audio sont des enregistrements authentiques : rien n'est généré ni modifié. */
 "use strict";
@@ -34,7 +34,7 @@ const urlOf = (m, s) => m[0] + pad3(s) + ".mp3";
 const cur = () => { const r = recBy(L.rid); return r ? { r, m: r[4][L.mi] || r[4][0] } : null };
 const save = () => store.set("mp3", { rid: L.rid, mi: L.mi, s: L.s, t: Math.floor(audio.currentTime || L.t || 0), repeat: L.repeat, shuffle: L.shuffle, speed: L.speed });
 
-/* ---------- session média : écran verrouillé, notification, casque, Bluetooth ---------- */
+/* ---------- session média : notification, casque, Bluetooth (si le navigateur la gère) ---------- */
 const MS = () => Plugin("MediaSession");
 const webMS = () => "mediaSession" in navigator ? navigator.mediaSession : null;
 async function msCall(fn) { try { await fn() } catch { } }
