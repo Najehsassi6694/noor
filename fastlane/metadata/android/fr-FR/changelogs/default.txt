@@ -1,2 +1,2 @@
-Correctif : les versets des longues sourates (comme Ayat al-Kursi) s'ouvrent maintenant au bon endroit. « Reprendre la lecture » rouvre la page du Mushaf si vous lisiez par pages. Nouvelle option pour garder l'écran allumé pendant la lecture. Date de l'accueil plus lisible.
-Toujours : « الله » mis en valeur, traduction au choix, pages tournées en glissant, et l'onglet « Écouter » avec 244 récitateurs.
+Nouveau : onglet « Tajwid » dans Écouter, avec les récitations mujawwad (تجويد) des 8 récitateurs qui en ont enregistré, à côté du tartil (ترتيل). Dans la lecture, Minshawi et Husary en mujawwad.
+Correctif : les versets des longues sourates s'ouvrent au bon endroit. « Reprendre » rouvre la page du Mushaf. Option pour garder l'écran allumé. Date plus lisible.

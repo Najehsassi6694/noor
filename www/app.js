@@ -522,9 +522,9 @@ async function copyText(x) { try { await navigator.clipboard.writeText(x); toast
 async function shareVerse(s, a) { const x = verseText(s, a); try { const sh = Plugin("Share"); if (sh) await sh.share({ text: x }); else if (navigator.share) await navigator.share({ text: x }); else copyText(x) } catch { } }
 
 /* ================= Audio ================= */
-const RECITERS = [["Alafasy/mp3/", "Mishary Rashid Alafasy"], ["AbdulBaset/Murattal/mp3/", "Abdul Basit · Murattal"], ["AbdulBaset/Mujawwad/mp3/", "Abdul Basit · Mujawwad"], ["Sudais/mp3/", "Abdur-Rahman As-Sudais"], ["Shatri/mp3/", "Abu Bakr Ash-Shatri"], ["Minshawi/Murattal/mp3/", "Al-Minshawi · Murattal"], ["//mirrors.quranicaudio.com/everyayah/Husary_64kbps/", "Mahmoud Al-Husary"], ["//mirrors.quranicaudio.com/everyayah/Husary_Muallim_128kbps/", "Al-Husary · Muallim"], ["Shuraym/mp3/", "Saud Ash-Shuraim"], ["Rifai/mp3/", "Hani Ar-Rifai"]];
+const RECITERS = [["Alafasy/mp3/", "Mishary Rashid Alafasy", "mr"], ["AbdulBaset/Murattal/mp3/", "Abdul Basit Abdussamad", "mr"], ["Sudais/mp3/", "Abdur-Rahman As-Sudais", "mr"], ["Shatri/mp3/", "Abu Bakr Ash-Shatri", "mr"], ["Minshawi/Murattal/mp3/", "Al-Minshawi", "mr"], ["//mirrors.quranicaudio.com/everyayah/Husary_64kbps/", "Mahmoud Al-Husary", "mr"], ["Shuraym/mp3/", "Saud Ash-Shuraim", "mr"], ["Rifai/mp3/", "Hani Ar-Rifai", "mr"], ["AbdulBaset/Mujawwad/mp3/", "Abdul Basit Abdussamad", "mj"], ["Minshawi/Mujawwad/mp3/", "Al-Minshawi", "mj"], ["//mirrors.quranicaudio.com/everyayah/Husary_128kbps_Mujawwad/", "Mahmoud Al-Husary", "mj"], ["//mirrors.quranicaudio.com/everyayah/Husary_Muallim_128kbps/", "Mahmoud Al-Husary", "ml"]];
 const audioUrl = (s, a, rec) => { const p = rec || S.settings.reciter, f = String(s).padStart(3, "0") + String(a).padStart(3, "0") + ".mp3"; return (p.startsWith("//") ? "https:" + p : "https://verses.quran.com/" + p) + f };
-const recName = r => (RECITERS.find(x => x[0] === r) || [, "NOOR"])[1];
+const recName = r => { const x = RECITERS.find(x => x[0] === r); return x ? x[1] + " · " + t("rec.st_" + x[2]) : "NOOR" };
 const Player = {
   el: new Audio(), s: 0, a: 0, rep: 1, left: 1, single: false, on: false, rec: null, onEnd: null, onVerse: null,
   start(s, a, o = {}) { this.s = s; this.a = a; this.single = !!o.single; this.rep = o.repeat || +S.settings.repeat; this.left = this.rep; this.rec = o.reciter || null; this.onEnd = o.onEnd || null; this.onVerse = o.onVerse || null; this.play() },
@@ -733,7 +733,7 @@ function initMore() {
   $("#tTargetBtn").onclick = () => { target = target === 33 ? 99 : target === 99 ? 100 : 33; renderTasbih() };
   window.renderTasbih = () => { drawSeg(); $("#tCount").textContent = num(count); $("#tTarget").textContent = "/ " + num(target); $("#tTargetBtn").textContent = t("tasbih.target", { n: num(target) }); $("#tToday").textContent = num(S.tasbih.day === today() ? S.tasbih.total : 0) };
   // Réglages
-  $("#reciterSel").innerHTML = RECITERS.map(([v, n]) => `<option value="${v}">${n}</option>`).join("");
+  $("#reciterSel").innerHTML = ["mr", "mj", "ml"].map(st => `<optgroup label="${t("rec.st_" + st)}">${RECITERS.filter(x => x[2] === st).map(([v, n]) => `<option value="${v}">${n}</option>`).join("")}</optgroup>`).join("");
   $("#reciterSel").value = S.settings.reciter; $("#goalSel").value = S.settings.goal; $("#themeSel").value = S.settings.theme; $("#aiUrl").value = S.settings.aiUrl; if (window.NOOR_CONFIG?.aiUrl) $("#aiUrl").placeholder = window.NOOR_CONFIG.aiUrl;
   $("#langSel").onchange = e => setLang(e.target.value);
   $("#trSel").onchange = e => { S.settings.trLang = e.target.value; if (e.target.value !== "none") S.settings.showTr = true; saveSettings(); initHomeStatic() };

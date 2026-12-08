@@ -28,7 +28,14 @@ async function load() {
 }
 const recBy = id => DATA?.r.find(r => r[0] === id);
 const rName = r => LANG === "ar" ? r[2] : r[1];
-const mName = m => LANG === "ar" ? m[2] : m[1].replace(/^Rewayat\s+/i, "").replace(/A'n/g, "ʿan");
+/* style de chaque enregistrement, tel que mp3quran le nomme : mr = ترتيل (murattal), mj = تجويد (mujawwad), ml = تعليم (muʿallim) */
+const mStyle = m => /Mojawwad/i.test(m[1]) ? "mj" : /Mo'lim/i.test(m[1]) ? "ml" : /Murattal/i.test(m[1]) ? "mr" : /1387/.test(m[1]) ? "y67" : /Featured/i.test(m[1]) ? "ft" : "";
+const mSplit = s => { const i = s.lastIndexOf(" - "); return i < 0 ? ["", s] : [s.slice(0, i), s.slice(i + 3)] };
+const mRiwaya = m => { const r = mSplit(LANG === "ar" ? m[2] : m[1])[0].replace(/[\s-]+$/, ""); return LANG === "ar" ? r : r.replace(/^Rewayat\s+/i, "").replace(/A'n/g, "ʿan") };
+const mStyleName = m => { const st = mStyle(m); return st ? t("ls.st_" + st) : mSplit(LANG === "ar" ? m[2] : m[1])[1] };
+const mName = m => { const r = mRiwaya(m); return r ? mStyleName(m) + " · " + r : mStyleName(m) };
+const STY_ORDER = ["mr", "mj", "ml", "y67", "ft", ""];
+const hasMj = r => r[4].some(m => mStyle(m) === "mj");
 const surahsOf = m => m[3] ? String(m[3]).split(",").map(Number).filter(n => n >= 1 && n <= 114) : Array.from({ length: 114 }, (_, i) => i + 1);
 const urlOf = (m, s) => m[0] + pad3(s) + ".mp3";
 const cur = () => { const r = recBy(L.rid); return r ? { r, m: r[4][L.mi] || r[4][0] } : null };
@@ -174,8 +181,10 @@ async function dlSurah(rid, mi, s, btn) {
 let view = { rid: 0, mi: 0 };
 function recRow(r) {
   const fav = favs().includes(r[0]), n = r[4].length;
-  const sub = n > 1 ? t("ls.n_rec", { n: num(n) }) : mName(r[4][0]);
-  return `<div class="lrow"><button class="lrec" data-rid="${r[0]}"><span class="lav">${esc((LANG === "ar" ? r[2] : r[1]).trim().charAt(0))}</span><span class="sname"><b>${esc(rName(r))}</b><small>${esc(sub)}</small></span></button><button class="lstar${fav ? " on" : ""}" data-lfav="${r[0]}" aria-label="${t("ls.fav")}"><svg viewBox="0 0 24 24">${ICON.star}</svg></button></div>`;
+  const sts = [...new Set(r[4].map(mStyleName))];
+  const sub = n > 1 ? t("ls.n_rec", { n: num(n) }) + " · " + sts.join(LANG === "ar" ? "، " : ", ") : mName(r[4][0]);
+  const mi = tab === "mj" ? Math.max(0, r[4].findIndex(m => mStyle(m) === "mj")) : 0;
+  return `<div class="lrow"><button class="lrec" data-rid="${r[0]}" data-rmi="${mi}"><span class="lav">${esc((LANG === "ar" ? r[2] : r[1]).trim().charAt(0))}</span><span class="sname"><b>${esc(rName(r))}${hasMj(r) ? `<span class="lbadge">${t("ls.st_mj")}</span>` : ""}</b><small>${esc(sub)}</small></span></button><button class="lstar${fav ? " on" : ""}" data-lfav="${r[0]}" aria-label="${t("ls.fav")}"><svg viewBox="0 0 24 24">${ICON.star}</svg></button></div>`;
 }
 function renderList() {
   const box = $("#lsList"); if (!box || !DATA) return;
@@ -193,6 +202,9 @@ function renderList() {
       h += `<div class="list-label">${t("ls.featured")}</div>` + list.filter(r => r[3]).map(recRow).join("");
       h += `<div class="list-label">${t("ls.all")}</div>` + list.filter(r => !r[3]).sort((a, b) => rName(a).localeCompare(rName(b), LANG)).map(recRow).join("");
     }
+  } else if (tab === "mj") {
+    const list = DATA.r.filter(hasMj).sort((a, b) => rName(a).localeCompare(rName(b), LANG));
+    h += `<p class="muted lnote">${t("ls.mj_note", { n: num(list.length) })}</p>` + list.map(recRow).join("");
   } else if (tab === "fav") {
     const list = favs().map(recBy).filter(Boolean);
     h += list.length ? list.map(recRow).join("") : `<p class="muted pad-y">${t("ls.no_fav")}</p>`;
@@ -210,7 +222,7 @@ function renderRec() {
   $("#lrTitle").textContent = rName(r);
   $("#lrSub").textContent = `${mName(m)} · ${t("ls.n_surahs", { n: num(list.length) })}`;
   $("#lrFav").classList.toggle("on", favs().includes(r[0]));
-  $("#lrMoshaf").innerHTML = r[4].length > 1 ? r[4].map((x, i) => `<button data-lmi="${i}" aria-selected="${i === view.mi}">${esc(mName(x))}</button>`).join("") : "";
+  $("#lrMoshaf").innerHTML = r[4].length > 1 ? r[4].map((x, i) => [x, i]).sort((a, b) => STY_ORDER.indexOf(mStyle(a[0])) - STY_ORDER.indexOf(mStyle(b[0])) || a[1] - b[1]).map(([x, i]) => `<button data-lmi="${i}" aria-selected="${i === view.mi}"><b>${esc(mStyleName(x))}</b>${mRiwaya(x) ? `<small>${esc(mRiwaya(x))}</small>` : ""}</button>`).join("") : "";
   $("#lrMoshaf").hidden = r[4].length < 2;
   const q = norm(surQ), qa = normAr(surQ);
   const shown = list.filter(s => !q || String(s) === surQ.trim() || norm(`${Q.s[s - 1].tr} ${Q.s[s - 1].fr} ${Q.s[s - 1].en}`).includes(q) || normAr(Q.s[s - 1].ar).includes(qa));
@@ -264,7 +276,7 @@ function bind() {
     const x = e.target.closest("[data-lt],[data-rid],[data-lfav],[data-lresume],[data-lplay],[data-lmi],[data-ldl]"); if (!x) return;
     if (x.dataset.lt) { tab = x.dataset.lt; renderList(); return }
     if (x.dataset.lfav) { const id = +x.dataset.lfav, f = favs(), i = f.indexOf(id); i < 0 ? f.push(id) : f.splice(i, 1); store.set("mp3fav", f); renderList(); renderRec(); return }
-    if (x.dataset.rid) { openRec(+x.dataset.rid); return }
+    if (x.dataset.rid) { openRec(+x.dataset.rid, +(x.dataset.rmi || 0)); return }
     if (x.hasAttribute("data-lresume")) { resume(); $("#lfull").hidden = false; return }
     if (x.dataset.lplay) { const [rid, mi, s] = x.dataset.lplay.split("|").map(Number); if (on && L.rid === rid && L.mi === mi && L.s === s) toggle(); else play(rid, mi, s); return }
     if (x.dataset.lmi) { view.mi = +x.dataset.lmi; renderRec(); return }

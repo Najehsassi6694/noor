@@ -1,2 +1,2 @@
-Fix: verses in long surahs (such as Ayat al-Kursi) now open at the right place. "Resume reading" reopens the Mushaf page if you were reading by page. New option to keep the screen on while reading. Clearer date on the home screen.
-Still here: « الله » highlighted, translation on or off, swipe to turn pages, and the Listen tab with 244 reciters.
+New: a Mujawwad tab in Listen, with the mujawwad (تجويد) recitations of the 8 reciters who recorded one, next to murattal (ترتيل). In the reader, Minshawi and Husary in mujawwad.
+Fix: verses in long surahs open at the right place. "Resume" reopens the Mushaf page. Option to keep the screen on. Clearer date.

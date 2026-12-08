@@ -1,0 +1,369 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>NOOR — film</title>
+<link rel="stylesheet" href="../www/fonts/fonts.css">
+<script src="verses.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:#000}
+#stage{position:absolute;inset:0;overflow:hidden;background:#000}
+canvas{position:absolute;inset:0;width:100%;height:100%}
+.L{position:absolute;will-change:transform,opacity}
+.serif{font-family:"Cormorant Garamond",serif}
+.sans{font-family:Manrope,sans-serif}
+.ar{font-family:"Amiri Quran",Amiri,serif}
+.arui{font-family:"IBM Plex Sans Arabic",sans-serif}
+.w{display:inline-block;white-space:pre}
+.cap{color:#f4ecd8;text-align:center;font-weight:500;letter-spacing:.01em;text-shadow:0 2px 30px rgba(0,0,0,.6)}
+.phone{border-radius:calc(var(--u)*58);background:#0c1210;padding:calc(var(--u)*11);box-shadow:0 calc(var(--u)*40) calc(var(--u)*90) rgba(0,0,0,.55),0 0 0 calc(var(--u)*1.5) rgba(212,175,106,.55),0 0 calc(var(--u)*60) rgba(212,175,106,.12)}
+.screen{position:relative;width:100%;height:100%;border-radius:calc(var(--u)*47);overflow:hidden;background:#F3EEE3}
+.screen img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.kick{color:#d4af6a;letter-spacing:.32em;font-weight:600;text-transform:uppercase}
+.gold{color:#d4af6a}
+.chip{display:inline-block;border:1px solid rgba(212,175,106,.55);color:#f4ecd8;border-radius:999px;background:rgba(212,175,106,.08)}
+.cta{display:inline-block;background:#d4af6a;color:#0f2a22;border-radius:999px;font-weight:700}
+</style></head>
+<body>
+<div id="stage">
+  <canvas id="cv"></canvas>
+  <svg width="0" height="0" style="position:absolute"><symbol id="emblem" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-linecap="round"><path class="e1" d="M28 88V52C28 33 38 22 50 12C62 22 72 33 72 52V88" stroke-width="3"/><path class="e2" d="M38 88V56C38 44 43 37 50 31C57 37 62 44 62 56V88" stroke-width="1.4" stroke-opacity=".55"/><g transform="translate(50 52)" fill="currentColor" stroke="none"><rect x="-7" y="-7" width="14" height="14"/><rect x="-7" y="-7" width="14" height="14" transform="rotate(45)"/></g><circle cx="50" cy="52" r="3" fill="#1E4A3F" stroke="none"/><path d="M50 66V82M44 70l-3 10M56 70l3 10" stroke-width="1.2" stroke-opacity=".5"/></symbol></svg>
+  <!-- scène 1 -->
+  <div id="t1" class="L cap serif"></div>
+  <!-- scène 2 -->
+  <div id="bism" class="L ar gold" dir="rtl"></div>
+  <div id="t2" class="L cap serif"></div>
+  <!-- logo -->
+  <div id="logo" class="L" style="text-align:center">
+    <svg id="emb" style="color:#d4af6a"><use href="#emblem"/></svg>
+    <div id="lname" class="serif" style="color:#f4ecd8;font-weight:500">NOOR</div>
+    <div id="lar" class="ar gold">نُور</div>
+  </div>
+  <div id="t3" class="L"></div>
+  <!-- téléphone -->
+  <div id="phone" class="L phone"><div class="screen"><img id="sa"><img id="sb"></div></div>
+  <!-- fonctionnalités -->
+  <div id="feat" class="L"><div id="fk" class="kick sans"></div><div id="ft" class="serif"></div><div id="fs" class="sans"></div></div>
+  <div id="chips" class="L sans" style="text-align:center"></div>
+  <!-- scène 5 -->
+  <div id="verse" class="L" style="text-align:center"><div id="var" class="ar" dir="rtl"></div><div id="ven" class="sans"></div><div id="vref" class="sans"></div></div>
+  <div id="t5" class="L cap serif"></div>
+  <!-- final -->
+  <div id="fin" class="L" style="text-align:center">
+    <svg id="femb" style="color:#d4af6a"><use href="#emblem"/></svg>
+    <div id="fname" class="serif" style="color:#f4ecd8;font-weight:500">NOOR</div>
+    <div id="fsub" class="sans kick"></div>
+    <div id="fslog" class="serif" style="color:#f4ecd8;font-style:italic"></div>
+    <div id="ffree" class="sans" style="color:rgba(244,236,216,.75)"></div>
+    <div id="fcta" class="sans cta"></div>
+  </div>
+</div>
+<script>
+"use strict";
+const Q = new URLSearchParams(location.search);
+const W = +Q.get("w") || 1920, H = +Q.get("h") || 1080, LANG = Q.get("lang") || "en", AR = LANG === "ar";
+const SH = Q.get("shots") || (AR ? "shots-ar" : "shots");
+const ORI = W / H > 1.3 ? "land" : W / H < 0.8 ? "port" : "sq";
+const u = Math.min(W, H) / 1080;
+document.documentElement.style.setProperty("--u", u + "px");
+const stage = document.getElementById("stage"); stage.style.width = W + "px"; stage.style.height = H + "px";
+const $ = id => document.getElementById(id);
+
+const TX = {
+  en: {
+    t1: "In a world full of noise…", t2: "Find your moment of peace.", t3a: "Meet Noor.", t3b: "Your Quran companion.",
+    feats: [
+      ["mushaf", "Read the authentic Mushaf", "604 Madinah pages · Ḥafṣ ʿan ʿĀṣim · verified text"],
+      ["dark94", "Beautiful recitations", "10 renowned reciters, verse by verse"],
+      ["tafsir", "Tafsir & translations", "10 classical tafsirs · English & French"],
+      ["wbw", "Word by word", "Tap any word to see its meaning and hear it"],
+      ["recite", "Recite, Noor corrects you", "Missed, changed or added words are shown"],
+      ["hifz", "Memorize, step by step", "Hide the text · track every verse"],
+    ],
+    chips: ["Offline", "Free", "No account", "No ads"],
+    ref: "Ash-Sharh 94:5–6 · Mishary Rashid Alafasy",
+    t5: "Closer to the Quran. Closer to peace.",
+    fsub: "Quran & Recitation", fslog: "Let the light guide you.", ffree: "Free. No account. No distractions.", fcta: "Discover Noor today",
+  },
+  ar: {
+    t1: "في عالمٍ مليءٍ بالضجيج…", t2: "امنح نفسك لحظةَ سكينة.", t3a: "تعرّف على نور.", t3b: "رفيقك مع القرآن.",
+    feats: [
+      ["mushaf", "اقرأ المصحف الموثَّق", "٦٠٤ صفحات مصحف المدينة · رواية حفص عن عاصم · نصّ مُتحقَّق منه"],
+      ["dark94", "تلاوات خاشعة", "عشرة قرّاء مشهورين، آيةً بآية"],
+      ["tafsir", "التفسير والترجمات", "عشرة تفاسير معتمدة · الإنجليزية والفرنسية"],
+      ["wbw", "كلمة بكلمة", "اضغط على أي كلمة لتسمعها وترى معناها بالإنجليزية"],
+      ["recite", "اقرأ، ونور يصحّح لك", "تظهر الكلمة المتروكة أو المبدَّلة أو الزائدة"],
+      ["hifz", "احفظ خطوةً بخطوة", "أخفِ النص · وتابع كل آية"],
+    ],
+    chips: ["بدون إنترنت", "مجاني", "بلا حساب", "بلا إعلانات"],
+    ref: "سورة الشرح ٥–٦ · مشاري راشد العفاسي",
+    t5: "أقرب إلى القرآن… أقرب إلى السكينة.",
+    fsub: "القرآن والتلاوة", fslog: "حيث يلتقي القلب بالقرآن", ffree: "مجاني · بلا حساب · بلا مُشتِّتات", fcta: "اكتشف نور اليوم",
+  }
+}[LANG];
+
+/* ---------- outils ---------- */
+const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const ss = (a, b, x) => { const t = cl((x - a) / (b - a)); return t * t * (3 - 2 * t) };
+const eo = x => 1 - Math.pow(1 - cl(x), 3);
+const fade = (t, a, b, c, d) => ss(a, b, t) * (1 - ss(c, d, t));
+let seed = 1; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+function words(el, text, cls) { el.innerHTML = text.split(" ").map(w => `<span class="w">${w}</span>`).join(`<span class="w"> </span>`); el._w = [...el.querySelectorAll(".w")]; if (cls) el.className += " " + cls }
+function wordAnim(el, t, t0, t1, t2, t3, step = 0.09) {   // apparition mot à mot puis disparition d'un bloc
+  el.style.opacity = 1 - ss(t2, t3, t);
+  el._w.forEach((w, i) => { const k = eo((t - t0 - i * step) / (t1 - t0)); w.style.opacity = k; w.style.transform = `translateY(${(1 - k) * 0.35}em)`; w.style.filter = `blur(${(1 - k) * 6}px)` });
+}
+function place(el, x, y, sx = 1, extra = "", anchor = "-50%,-50%") { el.style.left = x + "px"; el.style.top = y + "px"; el.style.transform = `translate(${anchor}) scale(${sx}) ${extra}` }
+const show = (el, o) => { el.style.opacity = o; el.style.visibility = o > 0.001 ? "visible" : "hidden" };
+
+/* ---------- textes ---------- */
+const fs = k => k * u + "px";
+const big = ORI === "land" ? 74 : 78;
+$("t1").style.fontSize = fs(big); $("t1").style.fontStyle = AR ? "normal" : "italic"; if (AR) $("t1").className = "L cap arui";
+words($("t1"), TX.t1);
+$("t2").style.fontSize = fs(big); if (AR) $("t2").className = "L cap arui"; words($("t2"), TX.t2);
+$("bism").textContent = V.b.ar; $("bism").style.fontSize = fs(ORI === "land" ? 96 : 84); $("bism").style.whiteSpace = "nowrap";
+$("emb").style.width = $("emb").style.height = fs(260);
+$("lname").style.fontSize = fs(92); $("lname").style.letterSpacing = "0.42em"; $("lname").style.marginRight = "-0.42em";
+$("lar").style.fontSize = fs(70); $("lar").style.lineHeight = "1.2";
+const t3 = $("t3"); t3.innerHTML = `<div id="t3a" class="${AR ? "arui" : "serif"}"></div><div id="t3b" class="${AR ? "arui" : "serif"}"></div>`;
+const ttxt = ORI === "land" ? (AR ? "right" : "left") : "center";
+t3.style.textAlign = ttxt; t3.dir = AR ? "rtl" : "ltr";
+$("t3a").style.cssText = `font-size:${fs(ORI === "land" ? 96 : 84)};color:#f4ecd8;font-weight:500;line-height:1.1`;
+$("t3b").style.cssText = `font-size:${fs(ORI === "land" ? 56 : 50)};color:#d4af6a;font-style:${AR ? "normal" : "italic"};margin-top:${fs(14)}`;
+words($("t3a"), TX.t3a); words($("t3b"), TX.t3b);
+const feat = $("feat"); feat.dir = AR ? "rtl" : "ltr"; feat.style.textAlign = ttxt;
+$("fk").style.fontSize = fs(22); $("fk").style.marginBottom = fs(18);
+$("ft").style.cssText = `font-size:${fs(ORI === "land" ? 84 : 72)};color:#f4ecd8;font-weight:500;line-height:1.08`;
+$("fs").style.cssText = `font-size:${fs(ORI === "land" ? 32 : 30)};color:rgba(244,236,216,.72);margin-top:${fs(18)};line-height:1.45`;
+if (AR) { $("ft").className = "arui"; $("ft").style.fontWeight = 600; $("fs").className = "arui"; $("fk").style.letterSpacing = "0" }
+const chips = $("chips"); chips.dir = AR ? "rtl" : "ltr";
+chips.innerHTML = TX.chips.map(c => `<span class="chip ${AR ? "arui" : ""}">${c}</span>`).join("");
+const chipEls = [...chips.children]; chipEls.forEach(c => { c.style.fontSize = fs(ORI === "land" ? 36 : 34); c.style.padding = `${fs(16)} ${fs(34)}`; c.style.margin = fs(10) });
+chips.style.width = (ORI === "land" ? W * 0.8 : W * 0.86) + "px";
+$("var").style.cssText = `font-size:${fs(ORI === "land" ? 118 : 108)};color:#e9cf96;line-height:1.7;text-shadow:0 0 ${fs(40)} rgba(233,207,150,.35)`;
+$("ven").style.cssText = `font-size:${fs(36)};color:rgba(244,236,216,.86);margin-top:${fs(28)};line-height:1.4`;
+$("vref").style.cssText = `font-size:${fs(22)};color:rgba(212,175,106,.8);margin-top:${fs(26)};letter-spacing:.08em`;
+if (AR) { $("ven").style.display = "none"; $("vref").className = "arui"; $("vref").style.letterSpacing = "0" }
+$("vref").textContent = TX.ref;
+$("t5").style.fontSize = fs(big); $("t5").style.fontStyle = AR ? "normal" : "italic"; if (AR) $("t5").className = "L cap arui"; words($("t5"), TX.t5);
+$("femb").style.width = $("femb").style.height = fs(220);
+$("fname").style.fontSize = fs(110); $("fname").style.letterSpacing = "0.42em"; $("fname").style.marginRight = "-0.42em";
+$("fsub").textContent = TX.fsub; $("fsub").style.fontSize = fs(26); $("fsub").style.marginTop = fs(8);
+$("fslog").textContent = TX.fslog; $("fslog").style.fontSize = fs(56); $("fslog").style.marginTop = fs(46);
+$("ffree").textContent = TX.ffree; $("ffree").style.fontSize = fs(28); $("ffree").style.marginTop = fs(26);
+$("fcta").textContent = TX.fcta; $("fcta").style.fontSize = fs(30); $("fcta").style.marginTop = fs(44); $("fcta").style.padding = `${fs(20)} ${fs(54)}`;
+if (AR) { for (const id of ["fsub", "ffree", "fcta"]) $(id).className += " arui"; $("fsub").style.letterSpacing = "0"; $("fslog").className = "ar"; $("fslog").style.cssText += ";font-style:normal;color:#e9cf96" }
+for (const id of ["t1", "t2", "t5"]) $(id).style.width = (W * 0.86) + "px";
+for (const id of ["t1", "t2", "t5", "bism", "verse"]) $(id).dir = AR ? "rtl" : "ltr";
+
+/* ---------- téléphone ---------- */
+const imgs = {}; const NAMES = ["home", "reader", "mushaf", "dark94", "tafsir", "wbw", "recite", "hifz", "player"];
+const phone = $("phone"), sa = $("sa"), sb = $("sb");
+const PH = ORI === "land" ? H * 0.8 : ORI === "port" ? H * 0.56 : H * 0.55, PW = PH * 390 / 844 + 22 * u;
+phone.style.width = PW + "px"; phone.style.height = (PH + 22 * u) + "px"; phone.style.perspective = "1200px";
+function setScreens(a, b, k, dir = 1) {   // a -> b avec glissement k ∈ [0,1]
+  sa.src = imgs[a]; sb.src = imgs[b || a];
+  if (!b || k <= 0) { sa.style.transform = ""; sa.style.opacity = 1; sb.style.opacity = 0; return }
+  const e = eo(k), s = AR ? -dir : dir;
+  sa.style.transform = `translateX(${-e * 30 * s}%) scale(${1 - e * 0.06})`; sa.style.opacity = 1 - e * 0.7;
+  sb.style.transform = `translateX(${(1 - e) * 100 * s}%)`; sb.style.opacity = 1;
+}
+
+/* ---------- canvas ---------- */
+const cv = $("cv"), DPR = devicePixelRatio || 1; cv.width = W * DPR; cv.height = H * DPR; cv.style.width = W + "px"; cv.style.height = H + "px";
+const c = cv.getContext("2d"); c.scale(DPR, DPR);
+// motif géométrique (étoiles à 8 branches) précalculé
+const pat = document.createElement("canvas"), PS = Math.round(120 * u); pat.width = pat.height = PS;
+{ const g = pat.getContext("2d"); g.strokeStyle = "rgba(212,175,106,1)"; g.lineWidth = Math.max(1, u * 1.2); const r = PS * 0.28, m = PS / 2;
+  for (const rot of [0, Math.PI / 4]) { g.save(); g.translate(m, m); g.rotate(rot); g.strokeRect(-r, -r, 2 * r, 2 * r); g.restore() } }
+const pattern = c.createPattern(pat, "repeat");
+// grain
+const grains = [0, 1, 2, 3].map(() => { const g = document.createElement("canvas"); g.width = 256; g.height = 256; const x = g.getContext("2d"), d = x.createImageData(256, 256); for (let i = 0; i < d.data.length; i += 4) { const v = rnd() * 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 22 } x.putImageData(d, 0, 0); return c.createPattern(g, "repeat") });
+
+// éléments de la scène 1
+seed = 11;
+const trails = Array.from({ length: 46 }, () => ({ y: 0.5 + rnd() * 0.45, x: rnd(), sp: 0.15 + rnd() * 0.5, len: 0.05 + rnd() * 0.18, col: rnd() < 0.55 ? [255, 80, 60] : rnd() < 0.5 ? [255, 236, 200] : [255, 170, 60], w: 1 + rnd() * 3, dir: rnd() < 0.5 ? 1 : -1 }));
+const bokeh = Array.from({ length: 70 }, () => ({ x: rnd(), y: rnd(), r: 8 + rnd() * 50, col: [[80, 140, 255], [255, 80, 160], [80, 230, 255], [255, 210, 120], [255, 255, 255]][Math.floor(rnd() * 5)], a: 0.05 + rnd() * 0.16, vx: (rnd() - 0.5) * 0.08, vy: (rnd() - 0.5) * 0.05, ph: rnd() * 6 }));
+const cards = Array.from({ length: 26 }, (_, i) => ({ x: 0.08 + rnd() * 0.84, y: 0.08 + rnd() * 0.84, t: 0.15 + i * 0.19 + rnd() * 0.15, w: 0.16 + rnd() * 0.08, col: [[255, 90, 90], [90, 160, 255], [120, 230, 140], [255, 200, 80], [200, 120, 255]][Math.floor(rnd() * 5)], rot: (rnd() - 0.5) * 0.12 }));
+const dust = Array.from({ length: 170 }, () => ({ x: rnd(), y: rnd(), z: 0.3 + rnd(), ph: rnd() * 6.28, vy: 0.004 + rnd() * 0.012 }));
+// intégrale de la vitesse (le monde ralentit)
+const speed = t => 1 - 0.93 * ss(1.8, 5.8, t);
+const P = t => { let s = 0; for (let x = 0; x < t; x += 0.02) s += speed(x) * 0.02; return s };
+
+function rr(x, y, w, h, r) { c.beginPath(); c.roundRect(x, y, w, h, r) }
+function sceneNoise(t, A) {
+  if (A <= 0) return; c.save(); c.globalAlpha = A;
+  const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#0b0e16"); g.addColorStop(1, "#151218"); c.fillStyle = g; c.fillRect(0, 0, W, H);
+  const p = P(t), shake = 4 * u * (1 - ss(3, 5.5, t));
+  c.translate(Math.sin(t * 23) * shake, Math.cos(t * 19) * shake);
+  c.globalCompositeOperation = "lighter";
+  for (const b of bokeh) { const x = ((b.x + b.vx * p * 3) % 1 + 1) % 1 * W, y = ((b.y + b.vy * p * 3) % 1 + 1) % 1 * H, r = b.r * u * 1.6, a = b.a * (0.6 + 0.4 * Math.sin(b.ph + p * 4));
+    const gr = c.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, `rgba(${b.col},${a})`); gr.addColorStop(1, `rgba(${b.col},0)`); c.fillStyle = gr; c.fillRect(x - r, y - r, 2 * r, 2 * r) }
+  for (const tr of trails) { const sp = speed(t), x = ((tr.x + tr.dir * tr.sp * p * 1.2) % 1 + 1) % 1 * W * 1.4 - W * 0.2, y = tr.y * H, L = tr.len * W * (0.15 + sp);
+    const gr = c.createLinearGradient(x, y, x - tr.dir * L, y); gr.addColorStop(0, `rgba(${tr.col},${0.75})`); gr.addColorStop(1, `rgba(${tr.col},0)`);
+    c.strokeStyle = gr; c.lineWidth = tr.w * u * 1.6; c.beginPath(); c.moveTo(x, y); c.lineTo(x - tr.dir * L, y); c.stroke() }
+  c.globalCompositeOperation = "source-over";
+  for (const k of cards) { const age = t - k.t; if (age < 0) continue;
+    const life = fade(age, 0, 0.25, 1.1 + (1 - speed(t)) * 3, 1.6 + (1 - speed(t)) * 3.4) * (1 - ss(5.2, 6.4, t)); if (life <= 0) continue;
+    const s = 0.85 + 0.15 * eo(age / 0.3), w = k.w * Math.max(W, H) * 0.62 * s, h = w * 0.24, x = k.x * W - w / 2, y = k.y * H - h / 2 - age * 14 * u * speed(t);
+    c.save(); c.globalAlpha = A * life * 0.9; c.translate(x + w / 2, y + h / 2); c.rotate(k.rot); c.translate(-w / 2, -h / 2);
+    c.shadowColor = "rgba(0,0,0,.5)"; c.shadowBlur = 20 * u; rr(0, 0, w, h, h * 0.22); c.fillStyle = "rgba(38,40,50,.82)"; c.fill(); c.shadowBlur = 0;
+    rr(h * 0.18, h * 0.2, h * 0.6, h * 0.6, h * 0.16); c.fillStyle = `rgb(${k.col})`; c.fill();
+    c.fillStyle = "rgba(255,255,255,.75)"; rr(h * 0.95, h * 0.25, w * 0.42, h * 0.14, h * 0.07); c.fill();
+    c.fillStyle = "rgba(255,255,255,.35)"; rr(h * 0.95, h * 0.55, w * 0.6, h * 0.12, h * 0.06); c.fill();
+    c.fillStyle = "#ff453a"; c.beginPath(); c.arc(w - h * 0.16, h * 0.16, h * 0.12, 0, 7); c.fill(); c.restore() }
+  c.restore();
+  // désaturation / assombrissement progressif
+  c.fillStyle = `rgba(0,0,0,${A * ss(4.8, 7.0, t) * 0.92})`; c.fillRect(0, 0, W, H);
+}
+function archPath(cx, by, w, h) { const x0 = cx - w / 2, x1 = cx + w / 2, sh = h - w * 0.62; c.beginPath(); c.moveTo(x0, by); c.lineTo(x0, by - sh); c.bezierCurveTo(x0, by - sh - w * 0.4, cx - w * 0.22, by - h + w * 0.08, cx, by - h); c.bezierCurveTo(cx + w * 0.22, by - h + w * 0.08, x1, by - sh - w * 0.4, x1, by - sh); c.lineTo(x1, by); c.closePath() }
+function sceneLight(t, A) {
+  if (A <= 0) return; c.save(); c.globalAlpha = A;
+  const k = cl((t - 6.6) / 9), z = 1 + 0.07 * k;
+  c.translate(W / 2, H / 2); c.scale(z, z); c.translate(-W / 2, -H / 2);
+  const g = c.createRadialGradient(W / 2, H * 0.45, 0, W / 2, H * 0.5, Math.max(W, H) * 0.8); g.addColorStop(0, "#10241c"); g.addColorStop(1, "#040907"); c.fillStyle = g; c.fillRect(-W, -H, 3 * W, 3 * H);
+  const aw = Math.min(W * 0.2, H * 0.3) * (ORI === "port" ? 1.5 : 1), ah = aw * 1.75, cx = W / 2, by = H * (ORI === "port" ? 0.5 : 0.62);
+  const open = ss(6.8, 9.5, t);
+  // lumière de l'aube dans la fenêtre
+  archPath(cx, by, aw, ah); const sky = c.createLinearGradient(0, by - ah, 0, by);
+  sky.addColorStop(0, `rgba(27,44,82,${open})`); sky.addColorStop(0.55, `rgba(120,110,140,${open})`); sky.addColorStop(0.85, `rgba(243,200,140,${open})`); sky.addColorStop(1, `rgba(255,226,170,${open})`);
+  c.fillStyle = sky; c.fill();
+  // soleil qui se lève
+  const sy = by - ah * (0.05 + 0.12 * k), sr = aw * 0.5; const sg = c.createRadialGradient(cx, sy, 0, cx, sy, sr); sg.addColorStop(0, `rgba(255,240,205,${open})`); sg.addColorStop(1, "rgba(255,220,160,0)");
+  c.save(); archPath(cx, by, aw, ah); c.clip(); c.fillStyle = sg; c.fillRect(cx - sr, sy - sr, 2 * sr, 2 * sr);
+  // moucharabieh
+  c.strokeStyle = `rgba(10,24,18,${0.55 * open})`; c.lineWidth = 2 * u; const st = aw / 6;
+  for (let i = -8; i < 16; i++) { c.beginPath(); c.moveTo(cx - aw / 2 + i * st, by); c.lineTo(cx - aw / 2 + i * st + ah * 0.5, by - ah); c.stroke(); c.beginPath(); c.moveTo(cx + aw / 2 - i * st, by); c.lineTo(cx + aw / 2 - i * st - ah * 0.5, by - ah); c.stroke() }
+  c.restore();
+  archPath(cx, by, aw, ah); c.strokeStyle = `rgba(212,175,106,${0.85 * open})`; c.lineWidth = 3 * u; c.stroke();
+  archPath(cx, by, aw * 1.12, ah * 1.06); c.strokeStyle = `rgba(212,175,106,${0.3 * open})`; c.lineWidth = 1.5 * u; c.stroke();
+  // rayons
+  c.globalCompositeOperation = "lighter";
+  for (let i = 0; i < 9; i++) { const sp = (i - 4) / 4, br = 0.05 + 0.03 * Math.sin(t * 0.9 + i * 1.7), x0 = cx + sp * aw * 0.4, y0 = by - ah * 0.35;
+    const x1 = cx + sp * W * 0.7 + W * 0.12, y1 = H * 1.15, wd = aw * (0.1 + 0.05 * ((i * 7) % 3));
+    const rg = c.createLinearGradient(x0, y0, x1, y1); rg.addColorStop(0, `rgba(255,214,150,${br * open * 1.4})`); rg.addColorStop(1, "rgba(255,214,150,0)");
+    c.fillStyle = rg; c.beginPath(); c.moveTo(x0 - wd * 0.2, y0); c.lineTo(x0 + wd * 0.2, y0); c.lineTo(x1 + wd * 2.4, y1); c.lineTo(x1 - wd * 2.4, y1); c.closePath(); c.fill() }
+  // tache de lumière au sol
+  const fy = by + (H - by) * 0.55, fg = c.createRadialGradient(cx + W * 0.06, fy, 0, cx + W * 0.06, fy, aw * 1.6); fg.addColorStop(0, `rgba(255,205,140,${0.22 * open})`); fg.addColorStop(1, "rgba(255,205,140,0)");
+  c.save(); c.translate(0, fy); c.scale(1, 0.25); c.translate(0, -fy); c.fillStyle = fg; c.fillRect(0, fy - aw * 2, W, aw * 4); c.restore();
+  // poussière dorée
+  for (const d of dust) { const x = (d.x + Math.sin(t * 0.3 + d.ph) * 0.01) * W, y = ((d.y - t * d.vy) % 1 + 1) % 1 * H, a = open * (0.25 + 0.35 * Math.sin(t * 1.5 + d.ph)) * d.z;
+    if (a <= 0) continue; c.fillStyle = `rgba(255,222,160,${a})`; c.beginPath(); c.arc(x, y, 1.6 * u * d.z, 0, 7); c.fill() }
+  c.globalCompositeOperation = "source-over"; c.restore();
+}
+function sceneGreen(t, A, warm = 0, glow = 0) {
+  if (A <= 0) return; c.save(); c.globalAlpha = A;
+  const g = c.createRadialGradient(W * 0.5, H * 0.4, 0, W * 0.5, H * 0.5, Math.max(W, H) * 0.85); g.addColorStop(0, "#1d4a3d"); g.addColorStop(0.6, "#11302a"); g.addColorStop(1, "#081812"); c.fillStyle = g; c.fillRect(0, 0, W, H);
+  c.save(); c.globalAlpha = A * 0.07; c.translate(-t * 6 * u, -t * 3 * u); c.fillStyle = pattern; c.fillRect(t * 6 * u - PS, t * 3 * u - PS, W + 2 * PS, H + 2 * PS); c.restore();
+  // balayage de lumière lent
+  c.globalCompositeOperation = "lighter";
+  const sx = ((t * 0.07) % 1.6 - 0.3) * W, lg = c.createLinearGradient(sx - W * 0.25, 0, sx + W * 0.25, H); lg.addColorStop(0, "rgba(212,175,106,0)"); lg.addColorStop(0.5, "rgba(212,175,106,.06)"); lg.addColorStop(1, "rgba(212,175,106,0)"); c.fillStyle = lg; c.fillRect(0, 0, W, H);
+  if (glow > 0) { const r = Math.min(W, H) * 0.55, gg = c.createRadialGradient(W / 2, H * 0.42, 0, W / 2, H * 0.42, r); gg.addColorStop(0, `rgba(233,200,130,${0.28 * glow})`); gg.addColorStop(1, "rgba(233,200,130,0)"); c.fillStyle = gg; c.fillRect(0, 0, W, H) }
+  for (const d of dust) { const x = (d.x + Math.sin(t * 0.25 + d.ph) * 0.02) * W, y = ((d.y - t * d.vy * 0.6) % 1 + 1) % 1 * H, a = (0.12 + 0.2 * Math.sin(t * 1.2 + d.ph)) * d.z; if (a <= 0) continue; c.fillStyle = `rgba(255,222,160,${a})`; c.beginPath(); c.arc(x, y, 1.4 * u * d.z, 0, 7); c.fill() }
+  c.globalCompositeOperation = "source-over"; c.restore();
+}
+function sceneWarm(t, A) {
+  if (A <= 0) return; c.save(); c.globalAlpha = A;
+  c.fillStyle = "#060807"; c.fillRect(0, 0, W, H);
+  const k = ss(42.3, 52, t), cx = W / 2, cy = H * (ORI === "land" ? 0.55 : 0.5), r = Math.max(W, H) * (0.45 + 0.35 * k);
+  c.globalCompositeOperation = "lighter";
+  const g = c.createRadialGradient(cx, cy, 0, cx, cy, r); g.addColorStop(0, `rgba(240,190,110,${0.18 + 0.32 * k})`); g.addColorStop(0.5, `rgba(200,140,70,${0.07 + 0.12 * k})`); g.addColorStop(1, "rgba(0,0,0,0)"); c.fillStyle = g; c.fillRect(0, 0, W, H);
+  for (const d of dust) { const x = (d.x + Math.sin(t * 0.2 + d.ph) * 0.02) * W, y = ((d.y - t * d.vy * 0.4) % 1 + 1) % 1 * H, a = (0.1 + 0.25 * Math.sin(t + d.ph)) * d.z * (0.5 + k); if (a <= 0) continue; c.fillStyle = `rgba(255,214,150,${a})`; c.beginPath(); c.arc(x, y, 1.5 * u * d.z, 0, 7); c.fill() }
+  c.globalCompositeOperation = "source-over"; c.restore();
+}
+
+/* ---------- mise en page selon le format ---------- */
+const LAY = {
+  land: { phoneX: AR ? W * 0.3 : W * 0.7, phoneY: H * 0.52, textX: AR ? W * 0.93 : W * 0.07, textY: H * 0.5, textW: W * 0.46, textAnchor: AR ? "-100%,-50%" : "0,-50%" },
+  port: { phoneX: W / 2, phoneY: H * 0.64, textX: W / 2, textY: H * 0.2, textW: W * 0.88, textAnchor: "-50%,-50%" },
+  sq: { phoneX: W / 2, phoneY: H * 0.665, textX: W / 2, textY: H * 0.15, textW: W * 0.9, textAnchor: "-50%,-50%" },
+}[ORI];
+t3.style.width = feat.style.width = LAY.textW + "px";
+$("verse").style.width = (ORI === "land" ? W * 0.5 : W * 0.9) + "px";
+
+/* ---------- timeline ---------- */
+const F0 = 25.0, FD = 2.6;      // fonctionnalités
+function seek(t) {
+  c.setTransform(DPR, 0, 0, DPR, 0, 0); c.clearRect(0, 0, W, H);
+  const aNoise = 1 - ss(6.9, 7.6, t), aLight = fade(t, 6.6, 7.6, 14.6, 15.6), aGreen = fade(t, 14.9, 15.8, 42.0, 42.9) + ss(53.0, 54.0, t), aWarm = fade(t, 42.0, 42.9, 53.0, 54.0);
+  sceneNoise(t, aNoise); sceneLight(t, aLight); sceneWarm(t, aWarm);
+  sceneGreen(t, Math.min(1, aGreen), 0, t > 53 ? ss(53.5, 56, t) : ss(15.2, 16.5, t) * (1 - ss(18.4, 19.4, t)) * 0.9);
+  // point de lumière transition 1->2
+  { const a = fade(t, 6.3, 6.9, 7.2, 8.0); if (a > 0) { const r = (6 + 60 * ss(6.3, 7.8, t)) * u, g = c.createRadialGradient(W / 2, H * 0.5, 0, W / 2, H * 0.5, r * 4); g.addColorStop(0, `rgba(255,230,180,${a})`); g.addColorStop(0.25, `rgba(255,210,140,${a * 0.5})`); g.addColorStop(1, "rgba(255,210,140,0)"); c.fillStyle = g; c.fillRect(0, 0, W, H) } }
+  // éclat doré 2->3
+  { const a = fade(t, 14.4, 15.0, 15.1, 16.0) * 0.55; if (a > 0) { c.fillStyle = `rgba(255,232,190,${a})`; c.fillRect(0, 0, W, H) } }
+  // vignette + grain
+  const vg = c.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.35, W / 2, H / 2, Math.max(W, H) * 0.75); vg.addColorStop(0, "rgba(0,0,0,0)"); vg.addColorStop(1, "rgba(0,0,0,.55)"); c.fillStyle = vg; c.fillRect(0, 0, W, H);
+  c.save(); c.fillStyle = grains[Math.floor(t * 24) % 4]; c.translate((t * 997 % 256), (t * 613 % 256)); c.fillRect(-256, -256, W + 512, H + 512); c.restore();
+  // fondu final
+  { const a = ss(59.2, 60, t); if (a > 0) { c.fillStyle = `rgba(0,0,0,${a})` } }
+
+  // --- scène 1
+  const t1 = $("t1"); show(t1, t < 7 ? 1 : 0); place(t1, W / 2, H * 0.5); wordAnim(t1, t, 1.3, 2.2, 5.8, 6.6, 0.16);
+  // --- scène 2
+  const bism = $("bism"), ba = fade(t, 8.2, 9.0, 11.1, 11.8), by = ORI === "port" ? H * 0.74 : H * 0.84;
+  show(bism, ba); place(bism, W / 2, by); const rv = ss(8.2, 10.8, t); bism.style.clipPath = AR || true ? `inset(0 0 0 ${(1 - rv) * 100}%)` : ""; bism.style.filter = `drop-shadow(0 0 ${12 * u}px rgba(233,200,130,.5))`;
+  const t2 = $("t2"); show(t2, t > 11 && t < 15.2 ? 1 : 0); place(t2, W / 2, by); wordAnim(t2, t, 11.5, 12.4, 14.3, 15.0, 0.13);
+  // --- logo
+  const logo = $("logo"), la = fade(t, 15.2, 15.9, 18.2, 18.9);
+  show(logo, la); place(logo, W / 2, H * 0.5, 1 + 0.04 * ss(15.2, 18.9, t));
+  const dash = 260, dk = ss(15.3, 17.0, t); logo.querySelectorAll(".e1,.e2").forEach(p => { p.style.strokeDasharray = dash; p.style.strokeDashoffset = dash * (1 - dk) });
+  $("emb").style.filter = `drop-shadow(0 0 ${20 * u * ss(16, 17.5, t)}px rgba(233,200,130,.7))`;
+  $("lname").style.opacity = ss(16.3, 17.2, t); $("lname").style.letterSpacing = (0.7 - 0.28 * eo((t - 16.3) / 1.6)) + "em";
+  $("lar").style.opacity = ss(16.8, 17.6, t);
+  // --- téléphone
+  const pin = eo((t - 18.6) / 1.1), pout = ss(52.6, 53.4, t);
+  const pv = t > 18.6 && t < 53.4;
+  show(phone, pv ? (1 - pout) : 0);
+  if (pv) {
+    let px = LAY.phoneX, py = LAY.phoneY, sc = 1, ry = 0, rx = 0;
+    py += (1 - pin) * H * 0.7;
+    ry = (AR ? 1 : -1) * (10 * (1 - pin) + 4 * Math.sin(t * 0.5)); rx = 3 * Math.sin(t * 0.37);
+    py += Math.sin(t * 0.8) * 6 * u;
+    if (t > 42) { const k = ss(42.0, 43.2, t); px = px + (({ land: AR ? W * 0.72 : W * 0.28, port: W / 2, sq: W / 2 })[ORI] - px) * k; py = py + (({ land: H * 0.54, port: H * 0.68, sq: H * 0.7 })[ORI] - py) * k; sc = 1 - (ORI === "land" ? 0.06 : ORI === "port" ? 0.1 : 0.18) * k + 0.03 * ss(43, 52, t) }
+    place(phone, px, py, sc, `perspective(${1600 * u}px) rotateY(${ry}deg) rotateX(${rx}deg)`);
+    // écrans
+    if (t < 22.2) setScreens("home");
+    else if (t < F0) setScreens("home", "reader", (t - 22.2) / 0.7);
+    else if (t < 42.4) { const i = Math.min(5, Math.floor((t - F0) / FD)), prev = i === 0 ? "reader" : TX.feats[i - 1][0], k = (t - F0 - i * FD) / 0.65; setScreens(prev, TX.feats[i][0], k) }
+    else setScreens("hifz", "player", (t - 42.2) / 0.8);
+  }
+  // --- textes scène 3
+  show(t3, t > 19 && t < 25.2 ? 1 : 0); place(t3, LAY.textX, LAY.textY, 1, "", LAY.textAnchor);
+  wordAnim($("t3a"), t, 19.3, 20.1, 24.4, 25.0, 0.12); wordAnim($("t3b"), t, 20.2, 21.0, 24.4, 25.0, 0.1);
+  // --- fonctionnalités
+  const fi = Math.floor((t - F0) / FD);
+  if (t >= F0 && fi < 6) {
+    const lt = t - F0 - fi * FD, a = fade(lt, 0.15, 0.6, FD - 0.35, FD - 0.02), [, title, sub] = TX.feats[fi];
+    show(feat, a); place(feat, LAY.textX, LAY.textY + (1 - eo(lt / 0.7)) * 40 * u, 1, "", LAY.textAnchor);
+    $("fk").textContent = AR ? `${"٠١٢٣٤٥٦٧٨٩"[0]}${"٠١٢٣٤٥٦٧٨٩"[fi + 1]} / ٠٦` : `0${fi + 1} / 06`;
+    if ($("ft").textContent !== title) { $("ft").textContent = title; $("fs").textContent = sub }
+  } else show(feat, 0);
+  // --- pastilles
+  const ca = fade(t, 40.6, 41.0, 41.9, 42.4); show(chips, ca);
+  if (ca > 0) { place(chips, ORI === "land" ? LAY.textX : W / 2, ORI === "land" ? LAY.textY : LAY.textY, 1, "", ORI === "land" ? LAY.textAnchor : "-50%,-50%"); if (ORI === "land") { chips.style.width = LAY.textW + "px"; chips.style.textAlign = AR ? "right" : "left" }
+    chipEls.forEach((el, i) => { const k = eo((t - 40.6 - i * 0.12) / 0.4); el.style.opacity = k; el.style.transform = `translateY(${(1 - k) * 20 * u}px) scale(${0.9 + 0.1 * k})` }) }
+  // --- scène 5 : verset récité (affiché pendant la récitation, texte exact de quran.json)
+  const vEl = $("verse"), seg = t < 47.45 ? 0 : 1, va = seg === 0 ? fade(t, 42.6, 43.2, 46.9, 47.4) : fade(t, 47.5, 48.0, 51.3, 51.8);
+  show(vEl, t > 42.5 && t < 51.9 ? va : 0);
+  if (va > 0) { const v = seg === 0 ? V.v5 : V.v6; if ($("var").textContent !== v.ar) { $("var").textContent = v.ar; $("ven").textContent = v.en }
+    const vx = ORI === "land" ? (AR ? W * 0.28 : W * 0.68) : W / 2, vy = ORI === "land" ? H * 0.5 : ORI === "port" ? H * 0.2 : H * 0.17;
+    place(vEl, vx, vy + (1 - va) * 14 * u, ORI === "sq" ? 0.82 : 1) }
+  const t5 = $("t5"); show(t5, t > 51.6 && t < 53.6 ? 1 : 0); place(t5, W / 2, ORI === "land" ? H * 0.5 : ORI === "port" ? H * 0.2 : H * 0.15); wordAnim(t5, t, 51.7, 52.5, 53.1, 53.6, 0.1);
+  if (ORI === "land") t5.style.width = W * 0.5 + "px", place(t5, AR ? W * 0.28 : W * 0.68, H * 0.5);
+  // --- final
+  const fin = $("fin"), fa = ss(53.6, 54.4, t); show(fin, fa); place(fin, W / 2, H * (ORI === "port" ? 0.46 : 0.5), 0.97 + 0.03 * eo((t - 53.6) / 6));
+  const fd = ss(53.6, 55.0, t); fin.querySelectorAll(".e1,.e2").forEach(p => { p.style.strokeDasharray = dash; p.style.strokeDashoffset = dash * (1 - fd) });
+  $("femb").style.filter = `drop-shadow(0 0 ${24 * u * ss(54.5, 56, t)}px rgba(233,200,130,.75))`;
+  [["fname", 54.4], ["fsub", 54.8], ["fslog", 55.5], ["ffree", 56.3], ["fcta", 57.0]].forEach(([id, t0]) => { const k = eo((t - t0) / 0.7); $(id).style.opacity = k; $(id).style.transform = `translateY(${(1 - k) * 18 * u}px)` });
+  // fondu au noir
+  stage.style.filter = `brightness(${1 - ss(59.3, 60, t)})`;
+}
+window.seek = seek;
+window.ready = (async () => {
+  await Promise.all(NAMES.map(n => new Promise(r => { const i = new Image(); i.onload = i.onerror = r; i.src = `${SH}/${n}.png`; imgs[n] = i.src })));
+  await document.fonts.load(`40px "Amiri Quran"`, V.v5.ar); await document.fonts.load(`40px "Cormorant Garamond"`); await document.fonts.load(`italic 40px "Cormorant Garamond"`); await document.fonts.load(`40px Manrope`); await document.fonts.load(`40px "IBM Plex Sans Arabic"`, "نور"); await document.fonts.load(`40px Amiri`, "نور");
+  await document.fonts.ready; return true;
+})();
+if (Q.get("t")) window.ready.then(() => seek(+Q.get("t")));
+</script>
+</body></html>
