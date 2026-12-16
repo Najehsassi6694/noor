@@ -1,2 +1,1 @@
-Nouveau : onglet « Tajwid » dans Écouter. Il réunit les récitations mujawwad (تجويد) des 8 récitateurs qui en ont enregistré une, à côté du tartil (ترتيل). Chaque enregistrement est nommé clairement : Tartil, Tajwid ou Enseignement, avec sa riwaya.
-Dans la lecture verset par verset : Minshawi et Husary en mujawwad, liste des récitateurs classée par style.
+Nouveau : un bouton « Tout télécharger » en haut de la page de chaque récitateur (onglet Écouter). Il télécharge toutes les sourates pour les écouter sans connexion. La taille est annoncée avant de commencer, vous pouvez arrêter et reprendre quand vous voulez. Les téléchargements sourate par sourate ne changent pas.

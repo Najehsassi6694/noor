@@ -148,9 +148,9 @@ function cycleSpeed() { const sp = [0.75, 1, 1.25, 1.5]; L.speed = sp[(sp.indexO
 
 /* ---------- téléchargements (Cache Storage, sans connexion) ---------- */
 const busy = new Map();
-async function download(url, label, onProg) {
+async function download(url, label, onProg, signal) {
   if (!("caches" in window)) throw new Error("cache");
-  const r = await fetch(url, { mode: "cors" }); if (!r.ok || !r.body) throw new Error("net");
+  const r = await fetch(url, { mode: "cors", signal }); if (!r.ok || !r.body) throw new Error("net");
   const total = +r.headers.get("content-length") || 0, rd = r.body.getReader(), parts = []; let got = 0;
   for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length; onProg?.(total ? got / total : 0) }
   const blob = new Blob(parts, { type: "audio/mpeg" });
@@ -175,6 +175,79 @@ async function dlSurah(rid, mi, s, btn) {
   try { await download(url, `${r[1]} · ${s}`, p => { busy.set(url, p); paint(p) }); toast(t("ls.dl_done", { s: sName(s) })) }
   catch { toast(t("ls.dl_err")) }
   finally { busy.delete(url); renderRec() }
+}
+
+/* ---------- tout télécharger : les sourates manquantes, une par une, avec la même fonction que le bouton de chaque sourate ---------- */
+const bulk = { run: false, rid: 0, mi: 0, s: 0, p: 0, ctl: null, ask: "", need: 0, n: 0 };
+const viewKey = () => view.rid + "|" + view.mi;
+const bulkHere = () => bulk.run && bulk.rid === view.rid && bulk.mi === view.mi;
+const missing = m => { const d = dls(); return surahsOf(m).filter(s => !d[urlOf(m, s)]) };
+const fmtSize = b => { const g = b >= 1e9, x = g ? (b / 1e9).toFixed(1) : String(Math.max(1, Math.round(b / 1e6))); return num(LANG === "fr" ? x.replace(".", ",") : x) + " " + t(g ? "ls.gb" : "ls.mb") };
+const wait = ms => new Promise(r => setTimeout(r, ms));
+async function sizeOf(urls) { // taille totale annoncée par le serveur ; 0 si une seule manque
+  let sum = 0, i = 0, ok = true;
+  const work = async () => { while (ok && i < urls.length) { const u = urls[i++]; try { const n = +(await fetch(u, { method: "HEAD", mode: "cors" })).headers.get("content-length"); if (n) sum += n; else ok = false } catch { ok = false } } };
+  await Promise.all(Array.from({ length: 8 }, work));
+  return ok ? sum : 0;
+}
+async function bulkTap() {
+  if (bulk.run) { if (bulkHere()) bulk.ctl.abort(); else toast(t("ls.all_other", { r: rName(recBy(bulk.rid)) })); return }
+  const key = viewKey(), r = recBy(view.rid), m = r[4][view.mi] || r[4][0], todo = missing(m);
+  if (!todo.length || bulk.ask === key + "?") return;
+  if (bulk.ask !== key) { // premier appui : on annonce la taille avant de lancer quoi que ce soit
+    bulk.ask = key + "?"; renderBulk();
+    const need = await sizeOf(todo.map(s => urlOf(m, s)));
+    if (bulk.ask !== key + "?") return;
+    bulk.ask = viewKey() === key ? key : ""; bulk.need = need; renderBulk();
+    return;
+  }
+  bulk.ask = "";
+  try { const e = await navigator.storage.estimate(); if (bulk.need && e.quota && e.quota - e.usage < bulk.need) { toast(t("ls.all_space")); renderBulk(); return } } catch { }
+  if (bulk.run) return;
+  navigator.storage?.persist?.().catch(() => { });
+  bulkRun(r, view.mi);
+}
+async function bulkRun(r, mi) {
+  const m = r[4][mi], ctl = new AbortController();
+  Object.assign(bulk, { run: true, rid: r[0], mi, s: 0, p: 0, ctl });
+  Awake.hold = true; Awake.update();
+  let failed = 0, end = "";
+  for (const s of missing(m)) {
+    if (ctl.signal.aborted) break;
+    const url = urlOf(m, s);
+    if (dls()[url] || busy.has(url)) continue; // déjà prise par son propre bouton
+    bulk.s = s; bulk.p = 0; busy.set(url, 0); if (bulkHere()) renderRec();
+    for (let tries = 1; ; tries++) {
+      try {
+        await download(url, `${r[1]} · ${s}`, p => { busy.set(url, p); bulk.p = p; if (bulkHere()) { const b = $(`[data-ldl="${s}"]`); if (b) b.style.setProperty("--p", p); renderBulk() } }, ctl.signal);
+        break;
+      } catch (e) {
+        if (ctl.signal.aborted) break;
+        if (e?.name === "QuotaExceededError") { end = "ls.all_space"; break }
+        if (e?.message === "net") { failed++; break } // ce fichier est refusé par le serveur : on continue avec les autres
+        if (tries === 3) { end = "ls.dl_err"; break }
+        await wait(tries * 2000);
+      }
+    }
+    busy.delete(url);
+    if (bulkHere()) renderRec();
+    if (end) break;
+  }
+  bulk.run = false; Awake.hold = false; Awake.update();
+  toast(end ? t(end) : ctl.signal.aborted ? t("ls.all_stopped") : failed ? t("ls.all_failed", { n: num(failed) }) : t("ls.all_done"));
+  renderRec(); if (tab === "dl") renderList();
+}
+function renderBulk() {
+  const b = $("#lrDlAll"), r = recBy(view.rid); if (!b || !r) return;
+  const m = r[4][view.mi] || r[4][0], list = surahsOf(m), miss = missing(m).length, done = list.length - miss, run = bulkHere(), key = viewKey();
+  if (!run && bulk.ask && !bulk.ask.startsWith(key)) bulk.ask = "";
+  const state = run ? "run" : !miss ? "done" : bulk.ask === key + "?" ? "size" : bulk.ask === key ? "ask" : "idle";
+  b.dataset.state = state; b.disabled = state === "done" || state === "size";
+  b.style.setProperty("--p", run ? (done + bulk.p) / list.length : 0);
+  $("#lrDlIcon").innerHTML = state === "done" ? ICON.ok : run ? '<path d="M7 7h10v10H7z"/>' : ICON.dl;
+  $("#lrDlText").textContent = run ? t("ls.all_stop") : state === "done" ? t("ls.all_have") : state === "size" ? t("ls.all_size") : state === "ask" ? (bulk.need ? t("ls.all_go", { x: fmtSize(bulk.need) }) : t("ls.all_go0")) : t("ls.all_btn");
+  $("#lrDlNote").textContent = run ? `${num(done)}/${num(list.length)}${bulk.s ? " · " + sName(bulk.s) : ""} · ${t("ls.all_keep")}` : state === "ask" ? t("ls.all_ask") : done && miss ? t("ls.all_part", { a: num(done), n: num(list.length) }) : "";
+  $("#lrDlNote").hidden = !$("#lrDlNote").textContent;
 }
 
 /* ---------- interface ---------- */
@@ -227,6 +300,7 @@ function renderRec() {
   const q = norm(surQ), qa = normAr(surQ);
   const shown = list.filter(s => !q || String(s) === surQ.trim() || norm(`${Q.s[s - 1].tr} ${Q.s[s - 1].fr} ${Q.s[s - 1].en}`).includes(q) || normAr(Q.s[s - 1].ar).includes(qa));
   const playing = on && L.rid === r[0] && L.mi === view.mi;
+  renderBulk();
   $("#lrList").innerHTML = shown.map(s => {
     const url = urlOf(m, s), has = !!d[url], b = busy.has(url);
     return `<div class="lrow${playing && L.s === s ? " now" : ""}"><button class="sitem" data-lplay="${r[0]}|${view.mi}|${s}"><span class="snum"><i>${num(s)}</i></span><span class="sname"><b>${esc(LANG === "ar" ? Q.s[s - 1].ar : Q.s[s - 1].tr)}${has ? `<span class="done">${t("ls.downloaded")}</span>` : ""}</b><small>${esc(sMeaning(s))} · ${t("quran.n_verses", { n: num(Q.s[s - 1].c) })}</small></span><span class="sar">${esc(Q.s[s - 1].ar)}</span></button><button class="ldl${has ? " has" : ""}${b ? " busy" : ""}" data-ldl="${s}" style="--p:${busy.get(url) || 0}" aria-label="${t("ls.download")}"><svg viewBox="0 0 24 24">${has ? ICON.ok : ICON.dl}</svg></button></div>`;
@@ -285,6 +359,7 @@ function bind() {
   $("#lsSearch").addEventListener("input", e => { recQ = e.target.value.trim(); renderList() });
   $("#lrSearch").addEventListener("input", e => { surQ = e.target.value; renderRec() });
   $("#lrFav").onclick = () => { const f = favs(), i = f.indexOf(view.rid); i < 0 ? f.push(view.rid) : f.splice(i, 1); store.set("mp3fav", f); renderRec() };
+  $("#lrDlAll").onclick = bulkTap;
   $("#lrPlayAll").onclick = () => { const r = recBy(view.rid); play(view.rid, view.mi, surahsOf(r[4][view.mi])[0]); $("#lfull").hidden = false };
   $("#lrShuffle").onclick = () => { L.shuffle = true; const r = recBy(view.rid), l = surahsOf(r[4][view.mi]); play(view.rid, view.mi, l[Math.floor(Math.random() * l.length)]); $("#lfull").hidden = false };
   $("#lbPlay").onclick = toggle; $("#lbNext").onclick = () => next(true); $("#lbClose").onclick = close;

@@ -1,2 +1,1 @@
-New: a Mujawwad tab in Listen, with the mujawwad (تجويد) recitations of the 8 reciters who recorded one, next to murattal (ترتيل). Each recording is clearly named: Murattal, Mujawwad or Teaching, with its riwaya.
-In verse-by-verse reading: Minshawi and Husary in mujawwad, reciter list grouped by style.
+New: a "Download all" button at the top of each reciter's page (Listen tab). It downloads every surah for offline listening. The size is shown before it starts, and you can stop and resume whenever you like. Downloading surahs one by one works as before.

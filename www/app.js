@@ -233,10 +233,10 @@ function initNav() {
 }
 /* Écran allumé pendant la lecture (lecteur et Mushaf par pages), si l'option est active. API Screen Wake Lock. */
 const Awake = {
-  lock: null, view: "", native: false,
+  lock: null, view: "", native: false, hold: false, // hold : un long téléchargement est en cours
   async update(v = this.view) {
     this.view = v;
-    const want = S.settings.awake !== false && (v === "reader" || v === "page") && document.visibilityState === "visible";
+    const want = (this.hold || (S.settings.awake !== false && (v === "reader" || v === "page"))) && document.visibilityState === "visible";
     const KA = Plugin("KeepAwake"); // application Android/iOS : extension native, plus fiable que le navigateur
     if (KA) { if (want !== this.native) { this.native = want; try { await (want ? KA.keepAwake() : KA.allowSleep()) } catch { } } return }
     if (want && !this.lock && navigator.wakeLock) { try { this.lock = await navigator.wakeLock.request("screen"); this.lock.addEventListener("release", () => { this.lock = null }) } catch { this.lock = null } }
