@@ -496,6 +496,8 @@ function initSheet() {
     switch (b.dataset.sa) {
       case "play": closeSheet(); Player.start(s, a); break;
       case "repeat": closeSheet(); Player.start(s, a, { single: true, repeat: Math.max(3, +S.settings.repeat) }); toast(t("toast.repeat")); break;
+      case "range": rangeForm($("#rgForm").hidden); break;
+      case "rangego": rangeGo(s); break;
       case "tafsir": closeSheet(); window.Learn?.openTafsir(s, a); break;
       case "recite": closeSheet(); window.Recite?.open(s, a); break;
       case "bm": if (window.Fav) window.Fav.toggle(s, a, $("#shAi")); else { S.bookmarks = S.bookmarks.includes(k) ? S.bookmarks.filter(x => x !== k) : [...S.bookmarks, k]; store.set("bm", S.bookmarks) } updateSheetIcons(); refreshVerseMarks(s); break;
@@ -506,12 +508,32 @@ function initSheet() {
       case "explain": explainVerse(s, a, $("#shAi")); break;
     }
   };
+  $("#rgFrom").onchange = () => { if (+$("#rgTo").value < +$("#rgFrom").value) $("#rgTo").value = $("#rgFrom").value };
+  $("#rgTo").onchange = () => { if (+$("#rgTo").value < +$("#rgFrom").value) $("#rgFrom").value = $("#rgTo").value };
   addEventListener("keydown", e => { if (e.key === "Escape") closeSheet() });
+}
+/* Répéter un passage : « du verset X au verset Y », n fois, avec un silence pour réciter soi-même. */
+function rangeForm(open) {
+  $("#rgForm").hidden = !open; $("#rgBtn").setAttribute("aria-expanded", open);
+  if (!open) return;
+  const [s, a] = sheetRef, c = Q.s[s - 1].c, p = S.settings.rg || { each: 1, times: 5, pause: true };
+  const opts = (l, f) => l.map(n => `<option value="${n}">${f(n)}</option>`).join(""), times = n => t("set.times", { n: num(n) });
+  $("#rgFrom").innerHTML = $("#rgTo").innerHTML = opts(Array.from({ length: c }, (_, i) => i + 1), num);
+  $("#rgFrom").value = a; $("#rgTo").value = Math.min(c, a + 4);
+  $("#rgEach").innerHTML = opts([1, 2, 3, 5, 10], times); $("#rgEach").value = p.each;
+  $("#rgTimes").innerHTML = opts([1, 3, 5, 10, 20, 0], n => n ? times(n) : t("rg.endless")); $("#rgTimes").value = p.times;
+  $("#rgPause").checked = p.pause;
+  $("#rgForm").scrollIntoView({ block: "end", behavior: "smooth" });
+}
+function rangeGo(s) {
+  const from = +$("#rgFrom").value, to = +$("#rgTo").value, p = { each: +$("#rgEach").value, times: +$("#rgTimes").value, pause: $("#rgPause").checked };
+  S.settings.rg = p; saveSettings(); closeSheet();
+  Player.start(s, from, { repeat: p.each, range: { from, to, n: p.times, i: 1, pause: p.pause } });
 }
 function openSheet(s, a) {
   sheetRef = [s, a];
   $("#shRef").textContent = `${s}:${a}`; $("#shName").textContent = `${sName(s)} · ${sMeaning(s)}`;
-  $("#shAi").innerHTML = ""; updateSheetIcons();
+  $("#shAi").innerHTML = ""; updateSheetIcons(); rangeForm(false);
   $("#sheet").hidden = $("#sheetBg").hidden = false;
 }
 function closeSheet() { $("#sheet").hidden = $("#sheetBg").hidden = true }
@@ -526,30 +548,44 @@ const RECITERS = [["Alafasy/mp3/", "Mishary Rashid Alafasy", "mr"], ["AbdulBaset
 const audioUrl = (s, a, rec) => { const p = rec || S.settings.reciter, f = String(s).padStart(3, "0") + String(a).padStart(3, "0") + ".mp3"; return (p.startsWith("//") ? "https:" + p : "https://verses.quran.com/" + p) + f };
 const recName = r => { const x = RECITERS.find(x => x[0] === r); return x ? x[1] + " · " + t("rec.st_" + x[2]) : "NOOR" };
 const Player = {
-  el: new Audio(), s: 0, a: 0, rep: 1, left: 1, single: false, on: false, rec: null, onEnd: null, onVerse: null,
-  start(s, a, o = {}) { this.s = s; this.a = a; this.single = !!o.single; this.rep = o.repeat || +S.settings.repeat; this.left = this.rep; this.rec = o.reciter || null; this.onEnd = o.onEnd || null; this.onVerse = o.onVerse || null; this.play() },
+  el: new Audio(), s: 0, a: 0, rep: 1, left: 1, single: false, on: false, rec: null, onEnd: null, onVerse: null, range: null, hush: false,
+  start(s, a, o = {}) { this.s = s; this.a = a; this.single = !!o.single; this.rep = o.repeat || +S.settings.repeat; this.left = this.rep; this.rec = o.reciter || null; this.onEnd = o.onEnd || null; this.onVerse = o.onVerse || null; this.range = o.range || null; this.play() },
+  /* Silence pour réciter : le même verset rejoué sans son, un peu plus lentement. Sa durée est donc juste, et la lecture continue écran verrouillé. */
+  quiet(on) { this.hush = on; this.el.volume = on ? 0 : 1; this.el.muted = on && this.el.volume > 0; this.el.playbackRate = on ? .8 : 1 },
   async play() {
     if (!okS(this.s)) return;
     const url = audioUrl(this.s, this.a, this.rec), my = (this.seq = (this.seq || 0) + 1);
     const src = window.Offline ? await window.Offline.src(url) : url;
     if (my !== this.seq) return;
-    this.el.src = src; this.on = true;
+    this.quiet(false); this.el.src = src; this.on = true;
     this.el.play().catch(() => { toast(t("toast.audio")); this.setUI() });
     this.setUI(); this.highlight(); this.media(); this.onVerse?.(this.s, this.a);
   },
   toggle() { if (this.el.paused) this.el.play().catch(() => { }); else this.el.pause() },
-  next() { if (this.a < Q.s[this.s - 1].c) { this.a++; this.left = this.rep; this.play() } else { const cb = this.onEnd; this.stop(); cb?.() } },
-  prev() { if (this.a > 1) { this.a--; this.left = this.rep; this.play() } },
+  next() {
+    const g = this.range;
+    if (g) {
+      this.left = this.rep;
+      if (this.a < g.to) this.a++;
+      else if (!g.n || g.i < g.n) { g.i++; this.a = g.from }
+      else { this.stop(); toast(t("rg.done")); return }
+      this.play(); return;
+    }
+    if (this.a < Q.s[this.s - 1].c) { this.a++; this.left = this.rep; this.play() } else { const cb = this.onEnd; this.stop(); cb?.() } },
+  prev() { if (this.a > (this.range?.from || 1)) { this.a--; this.left = this.rep; this.play() } },
   ended() {
+    if (this.range?.pause && !this.hush) { this.quiet(true); this.el.currentTime = 0; this.el.play().catch(() => { }); this.setUI(); return }
+    if (this.hush) this.quiet(false);
     if (--this.left > 0) { this.el.currentTime = 0; this.el.play(); this.setUI(); return }
     if (this.single) { this.left = this.rep; this.setUI(); return }
     markRead(this.s, this.a); this.next();
   },
-  stop() { this.el.pause(); this.on = false; $("#player").hidden = true; this.highlight() },
+  stop() { this.el.pause(); this.quiet(false); this.range = null; this.on = false; $("#player").hidden = true; this.highlight() },
   setUI() {
     $("#player").hidden = !this.on;
     $("#pTitle").textContent = `${sName(this.s)} · ${this.s}:${this.a}`;
-    $("#pSub").textContent = recName(this.rec || S.settings.reciter) + (this.rep > 1 ? " · " + t("player.rep", { i: num(this.rep - this.left + 1), n: num(this.rep) }) : "");
+    const g = this.range;
+    $("#pSub").textContent = g ? (this.hush ? t("rg.turn") : t("rg.sub", { a: num(g.from), b: num(g.to) })) + " · " + (g.n ? t("player.rep", { i: num(g.i), n: num(g.n) }) : "↻ " + num(g.i)) : recName(this.rec || S.settings.reciter) + (this.rep > 1 ? " · " + t("player.rep", { i: num(this.rep - this.left + 1), n: num(this.rep) }) : "");
     $("#pIcon").innerHTML = this.el.paused ? '<path d="M7 5v14l12-7z"/>' : '<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>';
   },
   highlight() {
@@ -751,18 +787,28 @@ function initMore() {
   }
 }
 function haptic(ms) { const h = Plugin("Haptics"); if (h) h.impact({ style: ms > 100 ? "HEAVY" : "LIGHT" }).catch(() => { }); else navigator.vibrate?.(ms) }
-async function scheduleNotifs(ask) {
+/* Rappels de prière : 30 jours d'avance (12 sur iOS, limité à 64 notifications), prolongés à chaque ouverture.
+   Au dernier jour, un message invite à rouvrir NOOR, pour que les rappels ne s'arrêtent jamais sans prévenir.
+   Numéros stables par jour et par prière : on remplace sur place, sans jamais laisser un moment sans rappel. */
+let notifAt = 0, notifQ = Promise.resolve();
+const scheduleNotifs = ask => notifQ = notifQ.then(() => doNotifs(ask));
+document.addEventListener("visibilitychange", () => { if (!document.hidden && notifAt && Date.now() - notifAt > 12 * 36e5) scheduleNotifs() });
+async function doNotifs(ask) {
   const LN = Plugin("LocalNotifications"); if (!LN) return;
   try {
-    const pending = await LN.getPending(); if (pending.notifications.length) await LN.cancel({ notifications: pending.notifications.map(n => ({ id: n.id })) });
-    if (!S.settings.notif) return;
+    const clear = async keep => { const l = (await LN.getPending()).notifications.filter(n => !keep.has(n.id)); if (l.length) await LN.cancel({ notifications: l.map(n => ({ id: n.id })) }) };
+    notifAt = Date.now();
+    if (!S.settings.notif) { await clear(new Set()); return }
     if (ask) { const p = await LN.requestPermissions(); if (p.display !== "granted") { toast(t("prayer.notif_denied")); return } }
-    const list = []; let id = 1;
-    for (let d = 0; d < 7; d++) {
-      const day = new Date(); day.setDate(day.getDate() + d); const tt = prayerTimes(day);
-      for (const k of ["fajr", "dhuhr", "asr", "maghrib", "isha"]) if (tt[k] > new Date()) list.push({ id: id++, title: t("prayer.notif_title", { p: t("pn." + k), t: fmt(tt[k]) }), body: t("prayer.notif_body", { c: coords()[0] }), schedule: { at: tt[k], allowWhileIdle: true } });
+    const list = [], days = Native()?.getPlatform?.() === "ios" ? 12 : 30, ks = ["fajr", "dhuhr", "asr", "maghrib", "isha"]; let last = null;
+    for (let d = 0; d < days; d++) {
+      const day = new Date(); day.setHours(12, 0, 0, 0); day.setDate(day.getDate() + d); const tt = prayerTimes(day);
+      const base = 1000 + Math.round(Date.UTC(day.getFullYear(), day.getMonth(), day.getDate()) / 864e5) % 100 * 5;
+      for (const k of ks) if (tt[k] > new Date()) list.push({ id: base + ks.indexOf(k), title: t("prayer.notif_title", { p: t("pn." + k), t: fmt(tt[k]) }), body: t("prayer.notif_body", { c: coords()[0] }), schedule: { at: last = tt[k], allowWhileIdle: true } });
     }
+    if (last) list.push({ id: 999, title: t("prayer.renew_t"), body: t("prayer.renew_d"), schedule: { at: new Date(+last + 6e5), allowWhileIdle: true } });
     await LN.schedule({ notifications: list });
+    await clear(new Set(list.map(n => n.id)));
   } catch { }
 }
 function renderQibla() {

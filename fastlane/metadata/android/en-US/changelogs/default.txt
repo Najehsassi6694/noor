@@ -1,1 +1,1 @@
-New: a "Download all" button at the top of each reciter's page (Listen tab). It downloads every surah for offline listening. The size is shown before it starts, and you can stop and resume whenever you like. Downloading surahs one by one works as before.
+New: "Repeat a passage". Tap an ayah, choose from which ayah to which, and how many times. NOOR can leave a silence after each ayah so you can recite in turn. Fixed: prayer reminders now last 30 days without opening the app, and a message tells you when they need extending.

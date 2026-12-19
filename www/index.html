@@ -433,6 +433,15 @@
     <button data-sa="share"><span>↗</span><i data-i18n="sheet.share"></i></button>
     <button data-sa="img"><span>▣</span><i data-i18n="sheet.image"></i></button>
   </div>
+  <button class="sh-rg" data-sa="range" id="rgBtn" aria-expanded="false" aria-controls="rgForm" data-i18n="rg.btn"></button>
+  <div class="rg-form" id="rgForm" hidden>
+    <label class="field"><span data-i18n="rg.from"></span><select id="rgFrom"></select></label>
+    <label class="field"><span data-i18n="rg.to"></span><select id="rgTo"></select></label>
+    <label class="field"><span data-i18n="rg.each"></span><select id="rgEach"></select></label>
+    <label class="field"><span data-i18n="rg.times"></span><select id="rgTimes"></select></label>
+    <label class="tog"><input type="checkbox" id="rgPause"> <span data-i18n="rg.pause"></span></label>
+    <button class="btn-primary" data-sa="rangego" data-i18n="rg.go"></button>
+  </div>
   <button class="sh-ai needs-ai" data-sa="explain" data-i18n="sheet.explain"></button>
   <div class="ai-slot" id="shAi"></div>
 </div>
