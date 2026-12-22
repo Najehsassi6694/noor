@@ -120,6 +120,7 @@ function setLang(l, rerender = true) {
   applyI18n(); updateLangButtons?.();
   $$(".lang-seg button").forEach(b => b.setAttribute("aria-selected", b.dataset.l === l));
   if (!rerender || !Q) return;
+  scheduleNotifs(); // les rappels déjà programmés passent dans la nouvelle langue
   initHomeStatic(); renderSugg(); fillSelects(); renderSrcInfo(); renderQuranList();
   const v = location.hash.slice(1) || "home"; route(v, false);
   if (v === "reader") renderSurah(cur);
