@@ -161,6 +161,17 @@ async function removeDl(url) {
   try { await (await caches.open(CACHE)).delete(url) } catch { }
   const d = dls(); delete d[url]; store.set("mp3dl", d);
 }
+/* supprimer d'un coup tous les téléchargements d'un enregistrement (deux appuis) */
+async function removeAll(key, btn) {
+  const [rid, mi] = key.split("|").map(Number), r = recBy(rid), m = r[4][mi];
+  if (bulk.run && bulk.rid === rid && bulk.mi === mi) { toast(t("ls.all_other", { r: rName(r) })); return }
+  if (!btn.dataset.armed) { btn.dataset.armed = 1; btn.textContent = t("ls.dl_ask_del"); setTimeout(() => { if (btn.isConnected) { delete btn.dataset.armed; btn.textContent = t("ls.del_all") } }, 3000); return }
+  btn.disabled = true;
+  const urls = surahsOf(m).map(s => urlOf(m, s)).filter(u => dls()[u]);
+  try { const c = await caches.open(CACHE); await Promise.all(urls.map(u => c.delete(u))) } catch { }
+  const d = dls(); urls.forEach(u => delete d[u]); store.set("mp3dl", d);
+  toast(t("ls.dl_del")); renderList(); renderRec();
+}
 async function dlSurah(rid, mi, s, btn) {
   const r = recBy(rid), m = r[4][mi], url = urlOf(m, s);
   if (busy.has(url)) return;
@@ -182,7 +193,7 @@ const bulk = { run: false, rid: 0, mi: 0, s: 0, p: 0, ctl: null, ask: "", need: 
 const viewKey = () => view.rid + "|" + view.mi;
 const bulkHere = () => bulk.run && bulk.rid === view.rid && bulk.mi === view.mi;
 const missing = m => { const d = dls(); return surahsOf(m).filter(s => !d[urlOf(m, s)]) };
-const fmtSize = b => { const g = b >= 1e9, x = g ? (b / 1e9).toFixed(1) : String(Math.max(1, Math.round(b / 1e6))); return num(LANG === "fr" ? x.replace(".", ",") : x) + " " + t(g ? "ls.gb" : "ls.mb") };
+const fmtSize = b => { const g = b >= 1e9, x = g ? (b / 1e9).toFixed(1) : String(Math.max(1, Math.round(b / 1e6))); return num(LANG === "fr" ? x.replace(".", ",") : x) + "\u00a0" + t(g ? "ls.gb" : "ls.mb") };
 const wait = ms => new Promise(r => setTimeout(r, ms));
 async function sizeOf(urls) { // taille totale annoncée par le serveur ; 0 si une seule manque
   let sum = 0, i = 0, ok = true;
@@ -282,9 +293,10 @@ function renderList() {
     const list = favs().map(recBy).filter(Boolean);
     h += list.length ? list.map(recRow).join("") : `<p class="muted pad-y">${t("ls.no_fav")}</p>`;
   } else {
-    const d = Object.entries(dls()), rows = [];
-    for (const r of DATA.r) r[4].forEach((m, mi) => surahsOf(m).forEach(s => { if (d.some(([u]) => u === urlOf(m, s))) rows.push([r, mi, s]) }));
-    h += rows.length ? rows.map(([r, mi, s]) => `<button class="sitem" data-lplay="${r[0]}|${mi}|${s}"><span class="snum"><i>${num(s)}</i></span><span class="sname"><b>${esc(sName(s))}</b><small>${esc(rName(r))} · ${esc(mName(r[4][mi]))}</small></span><span class="sar">${esc(Q.s[s - 1].ar)}</span></button>`).join("") : `<p class="muted pad-y">${t("ls.no_dl")}</p>`;
+    const d = dls(), groups = []; let n = 0, sum = 0;
+    for (const r of DATA.r) r[4].forEach((m, mi) => { const all = surahsOf(m), l = all.filter(s => d[urlOf(m, s)]); if (l.length) { const size = l.reduce((x, s) => x + (d[urlOf(m, s)].size || 0), 0); n += l.length; sum += size; groups.push([r, mi, l, size, all.length]) } });
+    if (n) h += `<p class="muted lnote">${t("ls.space", { x: fmtSize(sum), n: num(n) })}</p>`;
+    h += n ? groups.map(([r, mi, l, size, c]) => `<div class="lgrp"><button class="sname" data-rid="${r[0]}" data-rmi="${mi}"><b>${esc(rName(r))}</b><small>${esc(mName(r[4][mi]))} · ${t("ls.grp", { n: num(l.length), c: num(c), x: fmtSize(size) })}</small></button><button class="pill ldelall" data-ldelall="${r[0]}|${mi}">${t("ls.del_all")}</button></div>` + l.map(s => `<button class="sitem" data-lplay="${r[0]}|${mi}|${s}"><span class="snum"><i>${num(s)}</i></span><span class="sname"><b>${esc(sName(s))}</b><small>${esc(sMeaning(s))} · ${t("quran.n_verses", { n: num(Q.s[s - 1].c) })}</small></span><span class="sar">${esc(Q.s[s - 1].ar)}</span></button>`).join("")).join("") : `<p class="muted pad-y">${t("ls.no_dl")}</p>`;
   }
   h += `<p class="muted small pad-y">${t("ls.src")}</p>`;
   box.innerHTML = h;
@@ -347,7 +359,8 @@ function bind() {
   });
 
   document.addEventListener("click", e => {
-    const x = e.target.closest("[data-lt],[data-rid],[data-lfav],[data-lresume],[data-lplay],[data-lmi],[data-ldl]"); if (!x) return;
+    const x = e.target.closest("[data-lt],[data-rid],[data-lfav],[data-lresume],[data-lplay],[data-lmi],[data-ldl],[data-ldelall]"); if (!x) return;
+    if (x.dataset.ldelall) { removeAll(x.dataset.ldelall, x); return }
     if (x.dataset.lt) { tab = x.dataset.lt; renderList(); return }
     if (x.dataset.lfav) { const id = +x.dataset.lfav, f = favs(), i = f.indexOf(id); i < 0 ? f.push(id) : f.splice(i, 1); store.set("mp3fav", f); renderList(); renderRec(); return }
     if (x.dataset.rid) { openRec(+x.dataset.rid, +(x.dataset.rmi || 0)); return }

@@ -89,3 +89,8 @@
 .lf-row .pill{background:rgb(255 255 255 / 9%);color:inherit;font-variant-numeric:tabular-nums}
 .lf-row .pill.on{background:var(--gold);color:var(--emerald)}
 @media (max-height:640px){.lf-art{min-height:150px}.lf-art .emb{display:none}.lf-ar{font-size:2.4rem}}
+.lgrp{display:flex;align-items:center;gap:10px;padding:18px 0 10px;border-bottom:1px solid var(--line)}
+.lgrp .sname{flex:1;min-width:0;text-align:start}
+.lgrp .sname b{font-size:1.02rem}
+.ldelall{flex:none}
+.ldelall[data-armed]{border-color:var(--gold);color:var(--gold-ink)}

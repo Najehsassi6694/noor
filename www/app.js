@@ -120,6 +120,7 @@ function setLang(l, rerender = true) {
   applyI18n(); updateLangButtons?.();
   $$(".lang-seg button").forEach(b => b.setAttribute("aria-selected", b.dataset.l === l));
   if (!rerender || !Q) return;
+  if ($("#kahfTxt")) $("#kahfTxt").textContent = kahfText();
   scheduleNotifs(); // les rappels déjà programmés passent dans la nouvelle langue
   initHomeStatic(); renderSugg(); fillSelects(); renderSrcInfo(); renderQuranList();
   const v = location.hash.slice(1) || "home"; route(v, false);
@@ -784,6 +785,11 @@ function initMore() {
   if (Plugin("LocalNotifications")) {
     $("#m-settings .card").insertAdjacentHTML("beforeend", `<label class="tog" style="margin-top:14px"><input type="checkbox" id="notifChk" ${S.settings.notif ? "checked" : ""}> <span data-i18n="prayer.notif">${t("prayer.notif")}</span></label>`);
     $("#notifChk").onchange = async e => { S.settings.notif = e.target.checked; saveSettings(); await scheduleNotifs(true) };
+    $("#m-settings .card").insertAdjacentHTML("beforeend", `<div class="rem"><label class="tog"><input type="checkbox" id="readChk" ${S.settings.readOn ? "checked" : ""}> <span data-i18n="rem.read">${t("rem.read")}</span></label><input type="time" id="readAt" value="${S.settings.readAt || "20:00"}" data-i18n-aria="rem.read_at" aria-label="${t("rem.read_at")}"></div><label class="tog" style="margin-top:14px"><input type="checkbox" id="kahfChk" ${S.settings.kahf ? "checked" : ""}> <span id="kahfTxt">${kahfText()}</span></label>`);
+    const onRem = async ask => { S.settings.readOn = $("#readChk").checked; S.settings.readAt = $("#readAt").value || "20:00"; $("#readAt").value = S.settings.readAt; S.settings.kahf = $("#kahfChk").checked; saveSettings(); await scheduleNotifs(ask) };
+    $("#readChk").onchange = e => onRem(e.target.checked); $("#kahfChk").onchange = e => onRem(e.target.checked); $("#readAt").onchange = () => onRem(false);
+    // toucher un rappel de lecture ouvre directement la bonne page
+    try { Plugin("LocalNotifications").addListener("localNotificationActionPerformed", e => { const go = e.notification?.extra?.go; if (go === "read") $("#continueCard").click(); else if (go === "kahf") openSurah(18) }) } catch { }
     scheduleNotifs();
   }
 }
@@ -791,6 +797,8 @@ function haptic(ms) { const h = Plugin("Haptics"); if (h) h.impact({ style: ms >
 /* Rappels de prière : 30 jours d'avance (12 sur iOS, limité à 64 notifications), prolongés à chaque ouverture.
    Au dernier jour, un message invite à rouvrir NOOR, pour que les rappels ne s'arrêtent jamais sans prévenir.
    Numéros stables par jour et par prière : on remplace sur place, sans jamais laisser un moment sans rappel. */
+const KAHF_H = 10;
+const kahfText = () => t("rem.kahf", { t: fmt(new Date(2026, 0, 2, KAHF_H)) });
 let notifAt = 0, notifQ = Promise.resolve();
 const scheduleNotifs = ask => notifQ = notifQ.then(() => doNotifs(ask));
 document.addEventListener("visibilitychange", () => { if (!document.hidden && notifAt && Date.now() - notifAt > 12 * 36e5) scheduleNotifs() });
@@ -799,10 +807,14 @@ async function doNotifs(ask) {
   try {
     const clear = async keep => { const l = (await LN.getPending()).notifications.filter(n => !keep.has(n.id)); if (l.length) await LN.cancel({ notifications: l.map(n => ({ id: n.id })) }) };
     notifAt = Date.now();
-    if (!S.settings.notif) { await clear(new Set()); return }
+    if (!S.settings.notif && !S.settings.readOn && !S.settings.kahf) { await clear(new Set()); return }
     if (ask) { const p = await LN.requestPermissions(); if (p.display !== "granted") { toast(t("prayer.notif_denied")); return } }
     const list = [], days = Native()?.getPlatform?.() === "ios" ? 12 : 30, ks = ["fajr", "dhuhr", "asr", "maghrib", "isha"]; let last = null;
-    for (let d = 0; d < days; d++) {
+    // lecture : ces deux rappels se répètent d'eux-mêmes (chaque jour, chaque vendredi), sans limite de durée
+    const [rh, rm] = (S.settings.readAt || "20:00").split(":").map(Number);
+    if (S.settings.readOn) list.push({ id: 991, title: t("rem.read_t"), body: t("rem.read_d"), extra: { go: "read" }, schedule: { on: { hour: rh, minute: rm, second: 0 }, allowWhileIdle: true } });
+    if (S.settings.kahf) list.push({ id: 992, title: t("rem.kahf_t"), body: t("rem.kahf_d"), extra: { go: "kahf" }, schedule: { on: { weekday: 6, hour: KAHF_H, minute: 0, second: 0 }, allowWhileIdle: true } });
+    if (S.settings.notif) for (let d = 0; d < days; d++) {
       const day = new Date(); day.setHours(12, 0, 0, 0); day.setDate(day.getDate() + d); const tt = prayerTimes(day);
       const base = 1000 + Math.round(Date.UTC(day.getFullYear(), day.getMonth(), day.getDate()) / 864e5) % 100 * 5;
       for (const k of ks) if (tt[k] > new Date()) list.push({ id: base + ks.indexOf(k), title: t("prayer.notif_title", { p: t("pn." + k), t: fmt(tt[k]) }), body: t("prayer.notif_body", { c: coords()[0] }), schedule: { at: last = tt[k], allowWhileIdle: true } });

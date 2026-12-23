@@ -1,1 +1,1 @@
-New: "Repeat a passage". Tap an ayah, choose from which ayah to which, and how many times. NOOR can leave a silence after each ayah so you can recite in turn. Fixed: prayer reminders now last 30 days without opening the app, and a message tells you when they need extending.
+New: a daily reading reminder at the time you choose, and a Surah Al-Kahf reminder on Fridays (Me › Settings). Tap the reminder to open the right page. Listen › Downloads: see the space each reciter uses and delete everything in two taps. Fixed: reminders now follow the app language right away.
