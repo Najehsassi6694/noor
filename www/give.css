@@ -22,3 +22,9 @@
 .gv-date .field input,.gv-date .field select{width:100%;min-width:0;height:46px;color-scheme:light dark}
 #gvToday{margin-bottom:5px}
 .gv-date .field:has(#gvS){flex:2 1 150px}
+.gv-org{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.gv-org>b{display:block;font-size:1.05rem}
+#giveBody .row-btns{margin-top:10px;display:flex;flex-wrap:wrap;gap:8px}
+#giveBody a.pill{text-decoration:none;display:inline-flex;align-items:center;min-height:40px}
+#giveBody a.pill:not(.gold){color:inherit}
+.gv-help{display:block;margin:0 0 12px;margin-inline-start:auto;min-height:40px}

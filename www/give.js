@@ -5,7 +5,20 @@
 (() => {
 const NISAB = { gold: 85, silver: 595 }, RATE = 0.025, SA = [2.2, 3.25];
 const FIELDS = ["pg", "ps", "cash", "gold", "silver", "trade", "owed", "debt"];
-let tab = "z";
+/* Associations contrôlées une à une sur des sources officielles (preuves et refus : docs/associations.md).
+   À revérifier au moins une fois par an ; changer alors gv.as_date. « tabs » : où l'association est proposée. */
+const ORGS = [
+  { k: "o1", tabs: "zs", url: { fr: "https://zakat.unhcr.org/fr/", en: "https://zakat.unhcr.org/mena/en/", ar: "https://zakat.unhcr.org/mena/" }, proof: "https://zakat.unhcr.org/fr/fatwa/" },
+  { k: "o2", tabs: "zfs", url: "https://www.sosve.tn/faire-le-zakaat/", proof: "https://www.sosve.tn/rapports-des-commissaires-aux-comptes/" },
+  { k: "o3", tabs: "zfs", url: "https://sif.org/zakat-al-maal", sUrl: "https://sif.org/", proof: "https://www.ccomptes.fr/sites/default/files/2026-07/20260703-Association-Secours-Islamique-France.pdf" },
+];
+const HELP = [
+  { k: "h_tn", tel: "1868", url: "https://www.social.gov.tn/fr/contactez-nous" },
+  { k: "h_fr", tel: "115", url: "https://soliguide.fr/fr" },
+  { k: "h_un", url: { fr: "https://help.unhcr.org/fr/", en: "https://help.unhcr.org/", ar: "https://help.unhcr.org/ar/" } },
+  { k: "h_o" },
+];
+let tab = "z", from = "z";
 const Z = () => store.get("zakat", {});
 const G = () => S.settings.give || (S.settings.give = {});
 const nf = (n, d = 2) => new Intl.NumberFormat(LANG === "ar" ? "ar-u-nu-arab" : LANG === "en" ? "en-GB" : "fr-FR", { maximumFractionDigits: d }).format(n);
@@ -74,6 +87,16 @@ function homeCard() { const el = $("#giveCard"); if (!el) return; const d = dueN
 const inp = (k, z, hint) => `<label class="field"><span>${t("gv." + k)}</span><input data-zf="${k}" inputmode="decimal" autocomplete="off" value="${z[k] ? esc(nf(z[k], 3)) : ""}" placeholder="${num(0)}"></label>${hint ? `<p class="small muted gv-h">${t(hint)}</p>` : ""}`;
 const verses = l => l.map(k => miniVerse(...pr(k))).join("");
 const check = () => `<div class="card"><b class="gv-t">${t("gv.check")}</b><ul class="gv-ul">${[1, 2, 3, 4].map(i => `<li>${t("gv.c" + i)}</li>`).join("")}</ul></div>`;
+const byLang = u => typeof u === "string" ? u : u[LANG] || u.en;
+const ext = (u, l, c = "") => `<a class="pill${c}" href="${u}" target="_blank" rel="noopener noreferrer">${l}</a>`;
+const orgs = x => `<div class="card"><b class="gv-t">${t("gv.as_t")}</b><p class="small muted">${t("gv.as_d", { d: t("gv.as_date") })}</p>${ORGS.filter(o => o.tabs.includes(x)).map(o => {
+  const u = x !== "z" && o.sUrl || byLang(o.url);
+  return `<div class="gv-org"><span class="eyebrow">${t("gv." + o.k)}</span><b>${t("gv." + o.k + "_n")}</b><p>${t("gv." + o.k + "_d")}</p><div class="row-btns">${ext(u, t("gv.as_go"), " gold")}${ext(o.proof, t("gv." + o.k + "_p"))}</div></div>`;
+}).join("")}<p class="small muted">${t("gv.as_no")}</p></div>`;
+const helpBtn = () => `<button class="pill gv-help" data-ghelp>${t("gv.h_btn")}</button>`;
+const helpTab = () => `<div class="card"><b class="gv-t">${t("gv.h_t")}</b><p>${t("gv.h_d")}</p><p><b>${t("gv.h_w")}</b></p></div>
+    ${HELP.map(h => `<div class="card"><b class="gv-t">${t("gv." + h.k)}</b><p>${t("gv." + h.k + "_d")}</p>${h.url ? `<div class="row-btns">${h.tel ? `<a class="pill gold" href="tel:${h.tel}">${t("gv." + h.k + "_c")}</a>` : ""}${ext(byLang(h.url), t("gv." + h.k + "_w"))}</div>` : ""}</div>`).join("")}
+    <button class="pill" data-gback>${t("gv.h_back")}</button>`;
 const note = () => `<p class="small muted">${t("gv.note")}</p>`;
 const line = (k, v) => `<div class="gv-l"><span>${t(k)}</span><b>${v}</b></div>`;
 function result() {
@@ -88,7 +111,7 @@ function zakatTab() {
     ${inp("pg", z)}${inp("ps", z, "gv.price_d")}${inp("cash", z)}${inp("gold", z, "gv.gold_d")}${inp("silver", z)}${inp("trade", z)}${inp("owed", z)}${inp("debt", z)}</div>
     <div class="card gv-res" id="gvRes" aria-live="polite"></div>
     <div class="row-btns"><button class="pill gold" data-gremind>${t("gv.remind")}</button><button class="pill" data-gclear>${t("gv.clear")}</button></div>
-    <div class="list-label">${t("gv.who")}</div>${verses(["9:60"])}${check()}${note()}`;
+    <div class="list-label">${t("gv.who")}</div>${verses(["9:60"])}${orgs("z")}${check()}${note()}`;
 }
 function fitrOut() {
   const z = Z(), n = z.n || 1;
@@ -99,9 +122,9 @@ const fitrTab = () => `<div class="card"><b class="gv-t">${t("gv.f_t")}</b><p>${
     <div class="gv-l"><span>${t("gv.f_n")}</span><span class="gv-step"><button class="round" data-gn="-1" aria-label="${t("gv.f_less")}">−</button><b id="gvN" aria-live="polite"></b><button class="round" data-gn="1" aria-label="${t("gv.f_more")}">+</button></span></div>
     <div class="gv-l"><span>${t("gv.f_food")}</span><b id="gvKg"></b></div><p class="small muted">${t("gv.f_food_d")}</p>
     <label class="field"><span>${t("gv.f_amt")}</span><input data-zf="amt" inputmode="decimal" autocomplete="off" value="${Z().amt ? esc(nf(Z().amt, 3)) : ""}" placeholder="${num(0)}"></label>
-    <div id="gvFT" aria-live="polite"></div><p class="small muted">${t("gv.f_cash")}</p></div>${check()}${note()}`;
+    <div id="gvFT" aria-live="polite"></div><p class="small muted">${t("gv.f_cash")}</p></div>${orgs("f")}${check()}${note()}`;
 const sadaqaTab = () => `<div class="card"><b class="gv-t">${t("gv.s_t")}</b><p>${t("gv.s_d")}</p></div>
-    <div class="card"><b class="gv-t">${t("gv.s_ways")}</b><ul class="gv-ul">${[1, 2, 3, 4, 5].map(i => `<li>${t("gv.w" + i)}</li>`).join("")}</ul></div>${check()}
+    <div class="card"><b class="gv-t">${t("gv.s_ways")}</b><ul class="gv-ul">${[1, 2, 3, 4, 5].map(i => `<li>${t("gv.w" + i)}</li>`).join("")}</ul></div>${orgs("s")}${check()}
     <div class="list-label">${t("gv.s_verses")}</div>${verses(["2:261", "2:271", "2:274", "2:215"])}`;
 function remTab() {
   const g = G(), [zd, zm] = zDate(), L = LANG in NoorDate.HIJRI ? LANG : "en", nx = nextHijri(zd, zm)[0];
@@ -116,10 +139,10 @@ function remTab() {
 }
 function render() {
   $$("#gvTabs button").forEach(b => b.setAttribute("aria-selected", b.dataset.gt === tab));
-  $("#giveBody").innerHTML = { z: zakatTab, f: fitrTab, s: sadaqaTab, r: remTab }[tab]();
+  $("#giveBody").innerHTML = ("zfs".includes(tab) ? helpBtn() : "") + { z: zakatTab, f: fitrTab, s: sadaqaTab, r: remTab, h: helpTab }[tab]();
   if (tab === "z") result(); if (tab === "f") fitrOut();
 }
-function setTab(x) { tab = "zfsr".includes(x) ? x : "z"; render(); scrollTo(0, 0) }
+function setTab(x) { tab = "zfsrh".includes(x) ? x : "z"; render(); scrollTo(0, 0) }
 const put = (k, v) => { const z = Z(); if (v) z[k] = v; else delete z[k]; store.set("zakat", z) };
 async function saveRem(ask) { saveSettings(); render(); homeCard(); await scheduleNotifs(ask) }
 function init() {
@@ -134,6 +157,8 @@ function init() {
     else if (b = c("[data-gn]")) { put("n", Math.max(1, Math.min(99, (Z().n || 1) + +b.dataset.gn))); fitrOut() }
     else if (c("[data-gclear]")) { const z = Z(); FIELDS.forEach(k => delete z[k]); store.set("zakat", z); render(); toast(t("gv.cleared")) }
     else if (c("[data-gremind]")) setTab("r");
+    else if (c("[data-ghelp]")) { from = tab; setTab("h") }
+    else if (c("[data-gback]")) setTab(from);
     else if (c("#gvToday")) { const h = NoorDate.hijri(new Date()); Object.assign(G(), { zd: h.d, zm: h.m }); saveRem(false) }
     else if (b = c(".mini-verse")) openSurah(+b.dataset.s, +b.dataset.a);
   };
