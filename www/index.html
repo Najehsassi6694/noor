@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="discover.css">
 <link rel="stylesheet" href="features.css">
 <link rel="stylesheet" href="listen.css">
+<link rel="stylesheet" href="give.css">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 </head>
@@ -63,6 +64,7 @@
       </button>
       <button class="card discover-card listen-card" data-go="listen"><span class="girih"></span><span class="dc-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="5" height="7" rx="2"/><rect x="16" y="14" width="5" height="7" rx="2"/></svg></span><span><b data-i18n="ls.home_t"></b><span id="lsHomeD"></span></span><span class="dc-go flip" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></span></button>
       <button class="card discover-card" data-go="discover"><span class="girih"></span><span class="dc-ic" aria-hidden="true">✦</span><span><b data-i18n="disc.card_t"></b><span data-i18n="disc.card_d"></span></span><span class="dc-go flip" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></span></button>
+      <button class="card discover-card give-card" id="giveCard"><span class="girih"></span><span class="dc-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 11.5S7.5 9 7.5 6a2.4 2.4 0 0 1 4.5-1.2A2.4 2.4 0 0 1 16.500 6c0 3-4.500 5.500-4.500 5.500z"/><path d="M3 15h3.500l3 1.500H13a1.500 1.500 0 0 1 0 3H9.500M13.500 17l5-2.300a1.600 1.600 0 0 1 1.400 2.900L13 21.200 3 20"/></svg></span><span><b data-i18n="gv.title"></b><span id="giveCardD"></span></span><span class="dc-go flip" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></span></button>
       <button class="card khatm-card" id="khatmCard" hidden></button>
       <button class="card name-day" id="nameCard" hidden></button>
       <div class="rings">
@@ -245,6 +247,16 @@
       <span style="width:42px"></span>
     </header>
     <div class="pad stack" id="namesBody"></div>
+  </section>
+
+  <section class="view" id="v-give" hidden>
+    <header class="rhead">
+      <button class="round back" data-back="home" data-i18n-aria="common.back"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>
+      <div class="rtitle"><b data-i18n="gv.title"></b><small data-i18n="gv.sub"></small></div>
+      <span style="width:42px"></span>
+    </header>
+    <div class="pad stack"><div class="seg" id="gvTabs"><button data-gt="z" aria-selected="true" data-i18n="gv.tab_z"></button><button data-gt="f" aria-selected="false" data-i18n="gv.tab_f"></button><button data-gt="s" aria-selected="false" data-i18n="gv.tab_s"></button><button data-gt="r" aria-selected="false" data-i18n="gv.tab_r"></button></div>
+    <div class="stack" id="giveBody"></div></div>
   </section>
 
   <section class="view" id="v-vocab" hidden>
@@ -452,6 +464,7 @@
 <script src="vendor/adhan.umd.min.js"></script>
 <script src="i18n.js"></script>
 <script src="i18n-mp3.js"></script>
+<script src="i18n-give.js"></script>
 <script src="calendar.js"></script>
 <script src="app.js"></script>
 <script src="learn.js"></script>
@@ -463,6 +476,7 @@
 <script src="favorites.js"></script>
 <script src="roots.js"></script>
 <script src="names.js"></script>
+<script src="give.js"></script>
 <script src="extras.js"></script>
 <script src="offline.js"></script>
 <script src="listen.js"></script>

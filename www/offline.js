@@ -67,7 +67,7 @@ document.addEventListener("click", async e => {
 /* Sauvegarde : un code texte qu'on copie, qu'on s'envoie, puis qu'on colle sur l'autre téléphone */
 function exportCode() {
   const data = {};
-  try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith("noor:")) data[k] = localStorage.getItem(k) } } catch { }
+  try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith("noor:") && k !== "noor:zakat") data[k] = localStorage.getItem(k) } } catch { }
   return "NOOR1:" + btoa(unescape(encodeURIComponent(JSON.stringify({ v: 1, at: new Date().toISOString(), data }))));
 }
 function importCode(code) {

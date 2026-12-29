@@ -1,0 +1,24 @@
+/* NOOR — page « Donner » */
+.give-card .dc-ic svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.give-card.due{border-color:var(--gold)}
+.give-card.due #giveCardD{color:var(--gold-ink);font-weight:600}
+#giveBody p{margin:6px 0 0}
+#giveBody input::placeholder{color:var(--muted);opacity:.6}
+.gv-t{display:block;font:600 1.2rem/1.3 var(--f-display)}
+[dir="rtl"] .gv-t{font-family:var(--f-naskh)}
+.gv-h{line-height:1.45}
+.gv-l{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px}
+.gv-l b{text-align:end;font-variant-numeric:tabular-nums}
+.gv-res{background:linear-gradient(120deg,var(--gold-soft),transparent 80%),var(--surface);border-color:color-mix(in srgb,var(--gold) 45%,var(--line))}
+.gv-big{display:block;font:600 2.1rem/1.25 var(--f-display);color:var(--accent);overflow-wrap:anywhere}
+.gv-step{display:flex;align-items:center;gap:14px;flex:none}
+.gv-step .round{font-size:1.3rem;line-height:1;text-align:center}
+.gv-step b{min-width:1.6em;text-align:center;font-size:1.2rem}
+.gv-ul{margin:8px 0 0;padding-inline-start:20px;display:grid;gap:6px}
+.gv-ul li::marker{color:var(--gold)}
+.gv-r{margin-top:22px}
+.gv-date{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px}
+.gv-date .field{flex:1;min-width:92px}
+.gv-date .field input,.gv-date .field select{width:100%;min-width:0;height:46px;color-scheme:light dark}
+#gvToday{margin-bottom:5px}
+.gv-date .field:has(#gvS){flex:2 1 150px}

@@ -126,7 +126,7 @@ function setLang(l, rerender = true) {
   const v = location.hash.slice(1) || "home"; route(v, false);
   if (v === "reader") renderSurah(cur);
   window.Learn?.refresh(); window.Recite?.refresh(); window.Discover?.refresh();
-  window.Pages?.refresh(); window.Khatm?.homeCard(); if (v === "khatm") window.Khatm?.render(); window.Revise?.refresh(); window.Vocab?.refresh(); window.Names?.refresh(); window.Listen?.refresh();
+  window.Pages?.refresh(); window.Khatm?.homeCard(); if (v === "khatm") window.Khatm?.render(); window.Revise?.refresh(); window.Vocab?.refresh(); window.Names?.refresh(); window.Give?.refresh(); window.Listen?.refresh();
 }
 applyTheme(); applyAllah(); setLang(S.settings.lang, false); mountThemeToggles();
 
@@ -143,7 +143,7 @@ applyTheme(); applyAllah(); setLang(S.settings.lang, false); mountThemeToggles()
   initHomeStatic(); renderQuranList();   // redessine ce qui dépend du texte vérifié (verset du jour, listes)
   if (S.settings.taj) await loadTajweed();
   window.Learn?.init(); window.Recite?.init(); window.Discover?.init(); updateAiState();
-  window.Pages?.init(); window.Khatm?.init(); window.Revise?.init(); window.Vocab?.init(); window.Names?.init(); window.Extras?.init(); await window.Listen?.init(); window.Khatm?.homeCard(); window.Names?.homeCard();
+  window.Pages?.init(); window.Khatm?.init(); window.Revise?.init(); window.Vocab?.init(); window.Names?.init(); window.Give?.init(); window.Extras?.init(); await window.Listen?.init(); window.Khatm?.homeCard(); window.Names?.homeCard();
   route(location.hash.slice(1) || "home", false);
   if (!store.get("onboarded", false)) {
     $("#onboard").hidden = false;
@@ -224,8 +224,8 @@ function wordsHTML(s, a, taj, only) {
 }
 
 /* ================= Navigation ================= */
-const VIEWS = ["home", "quran", "reader", "page", "learn", "discover", "khatm", "revise", "vocab", "names", "tafsir", "tajweed", "kids", "recite", "ai", "more", "listen", "lrec"];
-const TAB_OF = { lrec: "listen", reader: "quran", page: "quran", tafsir: "learn", tajweed: "learn", kids: "learn", recite: "learn", discover: "learn", khatm: "learn", revise: "learn", vocab: "learn", names: "learn" };
+const VIEWS = ["home", "quran", "reader", "page", "learn", "discover", "khatm", "revise", "vocab", "names", "give", "tafsir", "tajweed", "kids", "recite", "ai", "more", "listen", "lrec"];
+const TAB_OF = { give: "home", lrec: "listen", reader: "quran", page: "quran", tafsir: "learn", tajweed: "learn", kids: "learn", recite: "learn", discover: "learn", khatm: "learn", revise: "learn", vocab: "learn", names: "learn" };
 function initNav() {
   document.addEventListener("click", e => {
     const b = e.target.closest("[data-go]"); if (b) { route(b.dataset.go); if (b.dataset.tab) setQuranTab(b.dataset.tab); if (b.dataset.sub) setMoreTab(b.dataset.sub); return }
@@ -262,6 +262,7 @@ function route(v, push = true) {
   if (v === "revise") window.Revise?.show();
   if (v === "vocab") window.Vocab?.show();
   if (v === "names") window.Names?.show();
+  if (v === "give") window.Give?.show();
   if (v === "page" && Q && !$("#mpage").children.length) window.Pages?.open();
   if (v === "reader" && Q && !$("#reader").children.length) renderSurah(S.last.s, S.last.a);
   if (v === "discover") window.Discover?.show();
@@ -775,7 +776,7 @@ function initMore() {
   $("#reciterSel").value = S.settings.reciter; $("#goalSel").value = S.settings.goal; $("#themeSel").value = S.settings.theme; $("#aiUrl").value = S.settings.aiUrl; if (window.NOOR_CONFIG?.aiUrl) $("#aiUrl").placeholder = window.NOOR_CONFIG.aiUrl;
   $("#langSel").onchange = e => setLang(e.target.value);
   $("#trSel").onchange = e => { S.settings.trLang = e.target.value; if (e.target.value !== "none") S.settings.showTr = true; saveSettings(); initHomeStatic() };
-  $("#hijriAdj").onchange = e => { S.settings.hijriAdj = +e.target.value; saveSettings(); initHomeStatic(); $("#hijriNow").textContent = NoorDate.hijriText(new Date()) };
+  $("#hijriAdj").onchange = e => { S.settings.hijriAdj = +e.target.value; saveSettings(); initHomeStatic(); window.Give?.refresh(); scheduleNotifs(); $("#hijriNow").textContent = NoorDate.hijriText(new Date()) };
   $("#arMonths").onchange = e => { S.settings.arMonths = e.target.value; saveSettings(); initHomeStatic() };
   $("#reciterSel").onchange = e => { S.settings.reciter = e.target.value; saveSettings(); toast(t("set.reciter_changed")) };
   $("#repeatSel").onchange = e => { S.settings.repeat = +e.target.value; saveSettings() };
@@ -789,12 +790,12 @@ function initMore() {
     const onRem = async ask => { S.settings.readOn = $("#readChk").checked; S.settings.readAt = $("#readAt").value || "20:00"; $("#readAt").value = S.settings.readAt; S.settings.kahf = $("#kahfChk").checked; saveSettings(); await scheduleNotifs(ask) };
     $("#readChk").onchange = e => onRem(e.target.checked); $("#kahfChk").onchange = e => onRem(e.target.checked); $("#readAt").onchange = () => onRem(false);
     // toucher un rappel de lecture ouvre directement la bonne page
-    try { Plugin("LocalNotifications").addListener("localNotificationActionPerformed", e => { const go = e.notification?.extra?.go; if (go === "read") $("#continueCard").click(); else if (go === "kahf") openSurah(18) }) } catch { }
+    try { Plugin("LocalNotifications").addListener("localNotificationActionPerformed", e => { const go = e.notification?.extra?.go; if (go === "read") $("#continueCard").click(); else if (go === "kahf") openSurah(18); else if (go === "give") window.Give?.open(e.notification.extra.tab) }) } catch { }
     scheduleNotifs();
   }
 }
 function haptic(ms) { const h = Plugin("Haptics"); if (h) h.impact({ style: ms > 100 ? "HEAVY" : "LIGHT" }).catch(() => { }); else navigator.vibrate?.(ms) }
-/* Rappels de prière : 30 jours d'avance (12 sur iOS, limité à 64 notifications), prolongés à chaque ouverture.
+/* Rappels de prière : 30 jours d'avance (10 sur iOS, limité à 64 notifications), prolongés à chaque ouverture.
    Au dernier jour, un message invite à rouvrir NOOR, pour que les rappels ne s'arrêtent jamais sans prévenir.
    Numéros stables par jour et par prière : on remplace sur place, sans jamais laisser un moment sans rappel. */
 const KAHF_H = 10;
@@ -806,10 +807,10 @@ async function doNotifs(ask) {
   const LN = Plugin("LocalNotifications"); if (!LN) return;
   try {
     const clear = async keep => { const l = (await LN.getPending()).notifications.filter(n => !keep.has(n.id)); if (l.length) await LN.cancel({ notifications: l.map(n => ({ id: n.id })) }) };
-    notifAt = Date.now();
-    if (!S.settings.notif && !S.settings.readOn && !S.settings.kahf) { await clear(new Set()); return }
+    notifAt = Date.now(); const give = window.Give?.notifs() || [];
+    if (!S.settings.notif && !S.settings.readOn && !S.settings.kahf && !give.length) { await clear(new Set()); return }
     if (ask) { const p = await LN.requestPermissions(); if (p.display !== "granted") { toast(t("prayer.notif_denied")); return } }
-    const list = [], days = Native()?.getPlatform?.() === "ios" ? 12 : 30, ks = ["fajr", "dhuhr", "asr", "maghrib", "isha"]; let last = null;
+    const list = give, days = Native()?.getPlatform?.() === "ios" ? 10 : 30, ks = ["fajr", "dhuhr", "asr", "maghrib", "isha"]; let last = null;
     // lecture : ces deux rappels se répètent d'eux-mêmes (chaque jour, chaque vendredi), sans limite de durée
     const [rh, rm] = (S.settings.readAt || "20:00").split(":").map(Number);
     if (S.settings.readOn) list.push({ id: 991, title: t("rem.read_t"), body: t("rem.read_d"), extra: { go: "read" }, schedule: { on: { hour: rh, minute: rm, second: 0 }, allowWhileIdle: true } });
