@@ -48,5 +48,5 @@ function init() {
   };
   $("#khatmCard")?.addEventListener("click", () => { const st = status(); if (st && !st.finished) window.Pages.open(st.a); else route("khatm") });
 }
-window.Khatm = { init, render, homeCard };
+window.Khatm = { start(days) { save({ start: today(), days, done: [] }); homeCard() }, init, render, homeCard };
 })();

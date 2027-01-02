@@ -78,6 +78,7 @@ function importCode(code) {
 }
 async function renderSettings() {
   const box = $("#offlineBox"); if (!box) return;
+  $("#appVer").textContent = t("set.version", { v: num(window.NOOR_CONFIG?.version || "—") });
   const n = Object.keys(dl()).length, mb = await usage();
   box.innerHTML = `<div class="eyebrow">${t("off.title")}</div>
     <p class="small muted">${t("off.intro")}</p>

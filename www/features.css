@@ -88,7 +88,7 @@ mark.root-hit{background:var(--gold-soft);color:var(--accent);border-radius:6px;
 .fav-ed .fav-save{margin-top:8px}
 
 /* ===== Hors ligne et sauvegarde ===== */
-.dl-btn{margin-top:8px}
+.dl-btn{margin-top:8px;color:var(--ink)}
 .dl-btn.done{background:rgba(255,255,255,.12);color:inherit}
 #backupBox textarea{font-family:ui-monospace,monospace;font-size:.75rem}
 

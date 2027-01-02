@@ -1,0 +1,34 @@
+/* NOOR — pages « Invocations » et « Ramadan » */
+.ad-card{scroll-margin:90px}
+.ad-card p{margin:6px 0 0}
+.ad-card .ad-note{margin:0 0 6px}
+.ad-ar{font-size:1.55rem;line-height:2.1}
+.ad-s+.ad-s{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.ad-ref{display:block;padding:4px 0}
+.ad-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px}
+.ad-foot .src{margin:0}
+.ad-c{flex:none;min-width:84px;min-height:52px;padding:6px 16px;border-radius:999px;background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:1.15rem;text-align:center;font-variant-numeric:tabular-nums;transition:transform .08s}
+.ad-c small{font-size:.75rem;font-weight:500;opacity:.8}
+.ad-c:active{transform:scale(.95)}
+.ad-card.ok{border-color:color-mix(in srgb,var(--gold) 60%,var(--line))}
+.ad-card.ok .ad-c{background:var(--gold-soft);color:var(--gold-ink)}
+.ad-fin{color:var(--gold-ink);font-weight:600;margin:10px 0 0}
+#adHead{position:sticky;top:calc(var(--sat) + 62px);z-index:3;background:var(--bg);padding:2px 0 8px}
+#adHead .goal{margin:0}
+#adBody .rem,#ramBody .rem{margin-top:14px}
+#ramBody .rem select{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:9px 10px;max-width:48%}
+#ramBody .card p{margin:6px 0 0}
+.ra-top{background:linear-gradient(120deg,var(--gold-soft),transparent 80%),var(--surface);border-color:color-mix(in srgb,var(--gold) 45%,var(--line))}
+.ra-t{margin-top:14px}
+.ra-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:12px}
+.ra-d{min-height:50px;border-radius:12px;border:1px solid var(--line);background:var(--bg);text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2}
+.ra-d b{font-weight:600;font-variant-numeric:tabular-nums}
+.ra-d span{font-size:.85rem;min-height:1.1em}
+.ra-d.f{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.ra-d.m{background:var(--gold-soft);border-color:var(--gold);color:var(--gold-ink)}
+.ra-d:disabled{opacity:.4}
+.gv-step .round:disabled{opacity:.35}
+#ramCard.due{border-color:var(--gold)}
+#ramCard.due #ramCardD{color:var(--gold-ink);font-weight:600}
+[dir="rtl"] .ad-c{font-size:1.5rem}
+[dir="rtl"] .ad-c small{font-size:1.15rem}
